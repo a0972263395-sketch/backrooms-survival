@@ -155,6 +155,17 @@
             animation: lightning-bolt-strike 1.6s infinite;
         }
 
+        /* 飛龍頭像框：紅藍雙龍環繞 */
+        @keyframes dragon-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes dragon-counter-orbit { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        @keyframes dragon-aura { 0%,100% { filter: drop-shadow(0 0 5px #38bdf8) drop-shadow(0 0 8px #ef4444); } 50% { filter: drop-shadow(0 0 11px #60a5fa) drop-shadow(0 0 15px #fb7185); } }
+        .avatar-frame-dragon { border: 2px solid #93c5fd !important; box-shadow: 0 0 9px #2563eb, 0 0 15px #dc2626; }
+        .dragon-avatar-orbit { position:absolute; inset:-7px; border-radius:50%; pointer-events:none; z-index:7; animation:dragon-aura 1.6s ease-in-out infinite; }
+        .dragon-avatar-orbit:before { content:'🐉'; position:absolute; top:-8px; left:50%; font-size:17px; transform-origin:50% calc(50% + 15px); animation:dragon-orbit 3.2s linear infinite; text-shadow:0 0 8px #ef4444; }
+        .dragon-avatar-orbit:after { content:'🐉'; position:absolute; bottom:-8px; left:50%; font-size:17px; transform-origin:50% calc(-50% - 15px); animation:dragon-counter-orbit 3.2s linear infinite; filter:hue-rotate(150deg); text-shadow:0 0 8px #38bdf8; }
+        .custom-frame-overlay { position:absolute; inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); object-fit:contain; pointer-events:none; z-index:8; }
+        @media (prefers-reduced-motion: reduce) { .dragon-avatar-orbit:before,.dragon-avatar-orbit:after { animation:none; } }
+
         /* Boss 討伐專屬頭像框 */
         @keyframes boss-slayer-aura {
             0%, 100% {
@@ -1005,6 +1016,7 @@
                                 <i class="fa-solid fa-skull-crossbones"></i>
                                 <span>Boss 討伐活動</span>
                             </button>
+                            <button type="button" id="admin-avatar-studio-btn" onclick="openAvatarFrameStudio()" class="hidden px-3 py-1.5 rounded-lg bg-fuchsia-950 hover:bg-fuchsia-800 text-fuchsia-200 border border-fuchsia-400 text-xs font-black transition flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles"></i>頭像框工作室</button>
                             <button type="button" id="admin-voice-room-toggle-btn" onclick="adminToggleVoiceRoomEnabled()" class="hidden px-3 py-1.5 rounded-lg bg-indigo-950 hover:bg-indigo-800 text-indigo-200 border border-indigo-400 text-xs font-black transition flex items-center gap-1.5 active:scale-95">
                                 <i class="fa-solid fa-headset"></i>
                                 <span id="admin-voice-room-toggle-label">語音房：開放中</span>
@@ -1253,6 +1265,11 @@
                 </div>
             </div>
 
+            <div id="admin-avatar-gift-box" class="hidden p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-400/60 space-y-2">
+                <div class="text-xs font-black text-indigo-200"><i class="fa-solid fa-crown mr-1"></i>管理員專屬｜贈送特殊頭像框</div>
+                <select id="admin-avatar-gift-select" class="w-full rounded-lg bg-[#0d1020] border border-indigo-500/50 p-2 text-xs text-white"><option value="dragon">飛龍頭像框</option></select>
+                <button type="button" onclick="adminGiftAvatarFrameToTarget()" class="w-full rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black text-xs py-2">贈送給這位玩家</button>
+            </div>
             <div class="p-3.5 rounded-xl bg-fuchsia-950/35 border border-fuchsia-400/60 space-y-2">
                 <div class="flex items-center justify-between text-xs">
                     <span class="font-black text-fuchsia-300"><i class="fa-solid fa-hand-scissors mr-1"></i>猜拳機器決鬥（20秒限時）</span>
@@ -1441,6 +1458,19 @@
         </div>
     </div>
 
+    <div id="avatar-frame-studio-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-3 overflow-y-auto">
+      <div class="w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-2xl border-2 border-fuchsia-400/70 bg-[#100d1b] p-4 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between"><h3 class="font-black text-fuchsia-200"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>管理員頭像框工作室</h3><button onclick="closeAvatarFrameStudio()" class="text-fuchsia-200 text-xl">✕</button></div>
+        <p class="text-xs text-fuchsia-100/70">在畫布上繪製框線與裝飾，儲存後可預覽並贈送給玩家，也能贈送給自己。</p>
+        <label class="text-xs text-slate-200">頭像框名稱<input id="custom-frame-name" maxlength="24" value="我的自訂頭像框" class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-600 p-2 text-sm"></label>
+        <div class="flex flex-wrap gap-2 items-center"><label class="text-xs text-slate-200">畫筆顏色 <input id="custom-frame-color" type="color" value="#ff4fd8" class="ml-1 align-middle"></label><label class="text-xs text-slate-200">粗細 <input id="custom-frame-width" type="range" min="2" max="18" value="7" class="align-middle"></label><button onclick="clearAvatarFrameCanvas()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs">清除畫布</button></div>
+        <canvas id="custom-avatar-frame-canvas" width="360" height="360" class="w-full max-w-[360px] mx-auto rounded-xl border border-fuchsia-400/50 bg-slate-950 touch-none" style="background:radial-gradient(circle,#182033,#05050a)"></canvas>
+        <div class="flex flex-wrap gap-2"><button onclick="saveCustomAvatarFrame()" class="flex-1 rounded-lg bg-fuchsia-600 py-2 text-white text-xs font-black">儲存自製頭像框</button><button onclick="previewDragonAvatarFrame()" class="flex-1 rounded-lg bg-sky-700 py-2 text-white text-xs font-black">預覽飛龍頭像框</button></div>
+        <div class="flex items-center gap-3 rounded-xl bg-black/30 p-3"><div id="avatar-frame-studio-preview" class="relative w-20 h-20 shrink-0"><img id="avatar-frame-studio-preview-img" class="w-20 h-20 rounded-full object-cover border-2 border-amber-300" src=""></div><div class="text-xs text-slate-200">即時預覽區<br><span class="text-slate-400">儲存後可在玩家互動視窗贈送</span></div></div>
+        <div id="custom-avatar-frame-list" class="space-y-2"></div>
+        <div class="border-t border-slate-700 pt-3"><div class="text-xs font-bold text-amber-200 mb-2">贈送給自己</div><select id="admin-self-frame-select" class="w-full rounded-lg bg-slate-900 border border-slate-600 p-2 text-xs text-white"><option value="dragon">飛龍頭像框</option></select><button onclick="adminGiftAvatarFrameToSelf()" class="mt-2 w-full rounded-lg bg-amber-500 py-2 text-xs font-black text-black">贈送並裝備給自己</button></div>
+      </div>
+    </div>
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
         <div class="bg-[#1a170c] border-2 border-amber-500/70 rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
@@ -1890,6 +1920,7 @@
         };
 
         const AVATAR_FRAMES_DB = [
+            { id: 'dragon', name: '飛龍頭像框', cost: 0, cssClass: 'avatar-frame-dragon', badge: '紅藍東方雙龍環繞特效', fromAdmin: true },
             { id: 'boss', name: 'Boss 討伐專屬頭像框', cost: 0, cssClass: 'avatar-frame-boss', badge: '討伐 Boss 並存活專屬獎勵', fromBoss: true },
             { id: 'cyber', name: '豪華賽博頭像框', cost: 0, cssClass: 'avatar-frame-cyber', badge: '1/0 二進位閃爍＋綠色雷電＋2秒破裂入場', fromLottery: true },
             { id: 'mech', name: '機械頭像框', cost: 35, cssClass: 'avatar-frame-mech', badge: '鋼鐵齒輪掃描特效', fromLottery: false },
@@ -2057,6 +2088,9 @@
             const safeSrc = (avatarUrl && avatarUrl.startsWith('data:image/')) ? avatarUrl : DEFAULT_AVATAR_URL;
             const frameClass = getAvatarFrameClass(frameId);
             const isCyber = frameId === 'cyber';
+            const customFrame = window.customAvatarFrames?.[frameId];
+            const dragonOverlay = frameId === 'dragon' ? '<span class="dragon-avatar-orbit"></span>' : '';
+            const customOverlay = customFrame?.image ? `<img class="custom-frame-overlay" src="${customFrame.image}" alt="自製頭像框">` : '';
             const overlays = isCyber ? `
                 <span class="cyber-binary-tag cyber-bit-tl">1</span>
                 <span class="cyber-binary-tag cyber-bit-tr">0</span>
@@ -2067,7 +2101,7 @@
             return `
                 <span class="cyber-avatar-wrapper shrink-0 ${animAvatarClass}">
                     <img src="${safeSrc}" alt="頭像" class="${extraClass} ${frameClass}" ${clickAttr}>
-                    ${overlays}
+                    ${overlays}${dragonOverlay}${customOverlay}
                 </span>
             `;
         }
@@ -3030,6 +3064,9 @@
             const giftInput = document.getElementById('vip-gift-amount-input');
             const giftCoresEl = document.getElementById('gift-my-cores');
             const modalRpsEl = document.getElementById('modal-rps-count');
+            const adminFrameBox = document.getElementById('admin-avatar-gift-box');
+            if (adminFrameBox) adminFrameBox.classList.toggle('hidden', !window.state.isAdmin);
+            if (window.renderAdminAvatarFrameOptions) window.renderAdminAvatarFrameOptions();
 
             if (nameEl) nameEl.textContent = window.state.dmTargetCandidate.nickname;
             if (avatarEl) avatarEl.src = window.state.dmTargetCandidate.avatar;
@@ -3322,6 +3359,7 @@
         };
 
         function updateAdminUI() {
+            document.getElementById('admin-avatar-studio-btn')?.classList.toggle('hidden', !window.state.isAdmin);
             const btn = document.getElementById('admin-toggle-btn');
             const label = document.getElementById('admin-status-label');
             const logoutBtn = document.getElementById('admin-logout-btn');
@@ -3870,7 +3908,7 @@
                 const isMsgMainAdmin = Boolean(msg.isAdmin && msg.adminRole !== 'co');
                 const isMsgCoAdmin = Boolean(msg.isAdmin && msg.adminRole === 'co');
                 const isMsgVip = Boolean(msg.isVip);
-                const msgFrameId = msg.avatarFrame || (msg.hasCyberFrame ? 'cyber' : '');
+                const msgFrameId = msg.avatarFrame || window.playerAvatarFrames?.[msg.senderUid] || (msg.hasCyberFrame ? 'cyber' : '');
                 const isCyberFrameMsg = msgFrameId === 'cyber';
                 const shouldAnimateCyber = isCyberFrameMsg && msg.id && !animatedCyberMsgIds.has(msg.id);
                 if (shouldAnimateCyber) animatedCyberMsgIds.add(msg.id);
@@ -4025,6 +4063,70 @@
         const rpsDuelsRef = ref(db, "rpsDuels");
         const voiceRoomEnabledRef = ref(db, "voiceRoom/enabled");
         const voiceRoomMembersRef = ref(db, "voiceRoom/members");
+        const customAvatarFramesRef = ref(db, "adminAvatarFrames/catalog");
+        const playerAvatarFramesRef = ref(db, "adminAvatarFrames/players");
+        window.customAvatarFrames = {};
+        window.playerAvatarFrames = {};
+
+        onValue(customAvatarFramesRef, snap => {
+            window.customAvatarFrames = snap.val() || {};
+            window.renderAdminAvatarFrameOptions?.();
+            window.renderChatMessages?.();
+            renderCustomAvatarFrameList();
+        });
+        onValue(playerAvatarFramesRef, snap => {
+            window.playerAvatarFrames = snap.val() || {};
+            window.renderChatMessages?.();
+        });
+
+        window.renderAdminAvatarFrameOptions = function() {
+            const select = document.getElementById('admin-avatar-gift-select');
+            const self = document.getElementById('admin-self-frame-select');
+            const frames = [{id:'dragon',name:'飛龍頭像框'}, ...Object.values(window.customAvatarFrames || {})];
+            const html = frames.map(f => `<option value="${String(f.id).replace(/[^a-zA-Z0-9_-]/g,'')}">${escapeHtml(f.name || '自製頭像框')}</option>`).join('');
+            if (select) select.innerHTML = html;
+            if (self) self.innerHTML = html;
+        };
+        window.adminGiftAvatarFrameToTarget = async function() {
+            if (!window.state.isAdmin) return window.showToast('只有管理員可以贈送頭像框', 'error');
+            const target = window.state.dmTargetCandidate;
+            const frameId = document.getElementById('admin-avatar-gift-select')?.value;
+            if (!target?.uid || !frameId) return;
+            try { await set(ref(db, `adminAvatarFrames/players/${target.uid}`), frameId); window.showToast(`已贈送頭像框給 ${target.nickname}`, 'success'); }
+            catch(e) { console.error(e); window.showToast('贈送失敗，請檢查 Firebase 權限', 'error'); }
+        };
+        window.adminGiftAvatarFrameToSelf = async function() {
+            if (!window.state.isAdmin) return window.showToast('只有管理員可以使用', 'error');
+            const frameId = document.getElementById('admin-self-frame-select')?.value || 'dragon';
+            try { await set(ref(db, `adminAvatarFrames/players/${window.currentUserUid}`), frameId); window.state.equippedAvatarFrame = frameId; window.renderChatMessages(); window.showToast('已贈送並裝備給自己', 'success'); }
+            catch(e) { console.error(e); window.showToast('操作失敗，請檢查 Firebase 權限', 'error'); }
+        };
+        window.openAvatarFrameStudio = function() {
+            if (!window.state.isAdmin) return window.showToast('只有管理員可以開啟工作室', 'error');
+            const m=document.getElementById('avatar-frame-studio-modal'); m?.classList.remove('hidden'); m?.classList.add('flex');
+            setupAvatarFrameCanvas(); renderCustomAvatarFrameList(); window.renderAdminAvatarFrameOptions(); previewDragonAvatarFrame();
+        };
+        window.closeAvatarFrameStudio = function(){const m=document.getElementById('avatar-frame-studio-modal');m?.classList.add('hidden');m?.classList.remove('flex');};
+        let avatarCanvasReady=false, avatarDrawing=false, avatarLastPoint=null;
+        function setupAvatarFrameCanvas(){
+            const c=document.getElementById('custom-avatar-frame-canvas'); if(!c||avatarCanvasReady)return; avatarCanvasReady=true;
+            const ctx=c.getContext('2d'); ctx.lineCap='round';ctx.lineJoin='round';
+            const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+            c.addEventListener('pointerdown',e=>{avatarDrawing=true;avatarLastPoint=point(e);c.setPointerCapture(e.pointerId);});
+            c.addEventListener('pointermove',e=>{if(!avatarDrawing)return;const q=point(e);ctx.strokeStyle=document.getElementById('custom-frame-color').value;ctx.lineWidth=Number(document.getElementById('custom-frame-width').value);ctx.beginPath();ctx.moveTo(avatarLastPoint.x,avatarLastPoint.y);ctx.lineTo(q.x,q.y);ctx.stroke();avatarLastPoint=q;});
+            const stop=()=>{avatarDrawing=false;avatarLastPoint=null;};c.addEventListener('pointerup',stop);c.addEventListener('pointercancel',stop);
+        }
+        window.clearAvatarFrameCanvas=function(){const c=document.getElementById('custom-avatar-frame-canvas');c?.getContext('2d').clearRect(0,0,c.width,c.height);};
+        window.saveCustomAvatarFrame=async function(){
+            if(!window.state.isAdmin)return window.showToast('只有管理員可以儲存', 'error');
+            const c=document.getElementById('custom-avatar-frame-canvas');const name=document.getElementById('custom-frame-name').value.trim()||'管理員自製頭像框';
+            const id='custom_'+Date.now().toString(36);const image=c.toDataURL('image/png');
+            try{await set(ref(db,`adminAvatarFrames/catalog/${id}`),{id,name,image,createdAt:Date.now(),createdBy:window.currentUserUid});window.showToast('自製頭像框已儲存到雲端', 'success');}
+            catch(e){console.error(e);window.showToast('儲存失敗，可能是 Firebase 資料大小或規則限制', 'error');}
+        };
+        function renderCustomAvatarFrameList(){const el=document.getElementById('custom-avatar-frame-list');if(!el)return;const frames=Object.values(window.customAvatarFrames||{});el.innerHTML=frames.length?frames.map(f=>`<div class="flex items-center gap-2 rounded-lg bg-slate-900 p-2"><img src="${f.image}" class="w-10 h-10 object-contain"><span class="flex-1 text-xs text-white">${escapeHtml(f.name||'自製頭像框')}</span><button onclick="document.getElementById('admin-self-frame-select').value='${f.id}'" class="text-xs text-amber-300">選取</button></div>`).join(''):'<p class="text-xs text-slate-500">尚未製作自訂頭像框</p>';}
+        window.previewDragonAvatarFrame=function(){const box=document.getElementById('avatar-frame-studio-preview');const img=document.getElementById('avatar-frame-studio-preview-img');if(!box||!img)return;img.src=window.state.userAvatar||DEFAULT_AVATAR_URL;box.querySelector('.dragon-avatar-orbit')?.remove();box.insertAdjacentHTML('beforeend','<span class="dragon-avatar-orbit"></span>');};
+
 
         const pageLoadedAt = Date.now();
 
