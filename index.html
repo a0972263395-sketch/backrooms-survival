@@ -155,16 +155,23 @@
             animation: lightning-bolt-strike 1.6s infinite;
         }
 
-        /* 飛龍頭像框：紅藍雙龍環繞 */
-        @keyframes dragon-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes dragon-counter-orbit { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-        @keyframes dragon-aura { 0%,100% { filter: drop-shadow(0 0 5px #38bdf8) drop-shadow(0 0 8px #ef4444); } 50% { filter: drop-shadow(0 0 11px #60a5fa) drop-shadow(0 0 15px #fb7185); } }
-        .avatar-frame-dragon { border: 2px solid #93c5fd !important; box-shadow: 0 0 9px #2563eb, 0 0 15px #dc2626; }
-        .dragon-avatar-orbit { position:absolute; inset:-7px; border-radius:50%; pointer-events:none; z-index:7; animation:dragon-aura 1.6s ease-in-out infinite; }
-        .dragon-avatar-orbit:before { content:'🐉'; position:absolute; top:-8px; left:50%; font-size:17px; transform-origin:50% calc(50% + 15px); animation:dragon-orbit 3.2s linear infinite; text-shadow:0 0 8px #ef4444; }
-        .dragon-avatar-orbit:after { content:'🐉'; position:absolute; bottom:-8px; left:50%; font-size:17px; transform-origin:50% calc(-50% - 15px); animation:dragon-counter-orbit 3.2s linear infinite; filter:hue-rotate(150deg); text-shadow:0 0 8px #38bdf8; }
-        .custom-frame-overlay { position:absolute; inset:-5px; width:calc(100% + 10px); height:calc(100% + 10px); object-fit:contain; pointer-events:none; z-index:8; }
-        @media (prefers-reduced-motion: reduce) { .dragon-avatar-orbit:before,.dragon-avatar-orbit:after { animation:none; } }
+        /* ULTRA 雙龍頭像框：本機 CSS transform 動畫，不產生 Firebase 動畫流量 */
+        @keyframes dragon-ring-spin{to{transform:rotate(360deg)}}
+        @keyframes dragon-ring-spin-reverse{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+        @keyframes dragon-fire-pulse{0%,100%{opacity:.72;filter:drop-shadow(0 0 5px #ff4b16);transform:scale(.985)}50%{opacity:1;filter:drop-shadow(0 0 13px #ffb12e);transform:scale(1.035)}}
+        @keyframes dragon-spark-rise{0%{opacity:0;transform:translate3d(0,5px,0) scale(.35)}30%{opacity:1}100%{opacity:0;transform:translate3d(0,-17px,0) scale(1.2) rotate(55deg)}}
+        .avatar-frame-dragon{border:2px solid #ffe2a0!important;box-shadow:0 0 0 1px #4a130c,0 0 8px #ff4a18,0 0 15px #168cff,0 0 24px rgba(255,92,25,.68)}
+        .dragon-avatar-orbit{position:absolute;inset:-18px;z-index:9;pointer-events:none;border-radius:50%;isolation:isolate;animation:dragon-fire-pulse 1.8s ease-in-out infinite}
+        .dragon-avatar-orbit:before{content:"";position:absolute;inset:2px;border-radius:50%;background:conic-gradient(from 0deg,#ff3510 0 8%,#ffcf68 10%,transparent 16% 27%,#0b8fff 33%,#a4f3ff 38%,transparent 45% 58%,#ff4a14 65%,#ffe39a 71%,transparent 78% 88%,#178dff 94%,#ff3510);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 4px));filter:drop-shadow(0 0 5px #ff5a20) drop-shadow(0 0 8px #168cff)}
+        .dragon-avatar-orbit:after{content:"";position:absolute;inset:-5px;border:1px solid rgba(255,205,111,.72);border-radius:50%;box-shadow:0 0 9px #ff7a24,inset 0 0 8px rgba(37,160,255,.55)}
+        .dragon-orbit-track{position:absolute;inset:0;border-radius:50%;transform-origin:50% 50%;will-change:transform}
+        .dragon-orbit-track.red{animation:dragon-ring-spin 8s linear infinite}.dragon-orbit-track.blue{animation:dragon-ring-spin-reverse 9.5s linear infinite}
+        .dragon-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+        .dragon-orbit-track.red .dragon-svg{filter:drop-shadow(0 0 4px #ff3518) drop-shadow(0 0 9px rgba(255,91,30,.85))}
+        .dragon-orbit-track.blue .dragon-svg{filter:drop-shadow(0 0 4px #168fff) drop-shadow(0 0 9px rgba(38,186,255,.85))}
+        .dragon-flame{position:absolute;width:9px;height:17px;border-radius:90% 0 80% 20%;background:linear-gradient(0deg,#ff3513,#ffd166 65%,#fffbe1);filter:drop-shadow(0 0 5px #ff5b1a);animation:dragon-spark-rise 1.15s ease-out infinite}
+        .dragon-flame.f1{left:5%;top:23%;animation-delay:-.2s}.dragon-flame.f2{right:2%;top:38%;animation-delay:-.65s}.dragon-flame.f3{left:23%;bottom:-1px;animation-delay:-.85s}.dragon-flame.f4{right:24%;bottom:0;animation-delay:-.4s}.dragon-flame.f5{left:48%;top:-5px;animation-delay:-.55s;background:linear-gradient(0deg,#087dff,#a8f5ff 70%,#fff)}
+        @media(prefers-reduced-motion:reduce){.dragon-orbit-track,.dragon-avatar-orbit,.dragon-avatar-orbit:after{animation:none!important}}
 
         /* Boss 討伐專屬頭像框 */
         @keyframes boss-slayer-aura {
@@ -1185,31 +1192,8 @@
                 </div>
             </div>
 
-            <!-- 分頁 5：敬請期待／施工中 -->
-            <div id="view-coming-soon" class="hidden">
-                <section class="backrooms-panel rounded-2xl border border-amber-500/50 min-h-[65vh] flex items-center justify-center p-6 sm:p-10">
-                    <div class="w-full max-w-xl text-center space-y-8">
-                        <div>
-                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-950/50 border border-amber-500/50 text-amber-300 text-xs font-mono-tech font-black tracking-widest">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                UNDER CONSTRUCTION
-                            </div>
-                            <h2 class="text-3xl sm:text-5xl font-black tracking-widest text-[#f5eab0] mt-5">敬請期待</h2>
-                            <p class="text-sm text-[#a39765] mt-3">此區域正在施工中，更多內容即將開放。</p>
-                        </div>
-
-                        <div class="relative mx-auto w-full max-w-md overflow-hidden rounded-xl border-4 border-amber-400 bg-[#171307] shadow-[0_0_35px_rgba(245,158,11,0.18)]">
-                            <div class="h-5 bg-[repeating-linear-gradient(135deg,#fbbf24_0px,#fbbf24_18px,#171307_18px,#171307_36px)]"></div>
-                            <div class="py-12 sm:py-16 px-5">
-                                <i class="fa-solid fa-person-digging text-6xl sm:text-7xl text-amber-400 mb-5"></i>
-                                <div class="text-xl sm:text-2xl font-black tracking-[0.2em] text-amber-300">施工警戒區</div>
-                                <div class="text-[10px] font-mono-tech tracking-[0.25em] text-amber-100/60 mt-3">CAUTION // WORK IN PROGRESS</div>
-                            </div>
-                            <div class="h-5 bg-[repeating-linear-gradient(135deg,#fbbf24_0px,#fbbf24_18px,#171307_18px,#171307_36px)]"></div>
-                        </div>
-                    </div>
-                </section>
-            </div>
+            <!-- 分頁 5：預約更新 -->
+            <div id="view-coming-soon" class="hidden"><section class="backrooms-panel rounded-2xl border border-emerald-500/50 min-h-[65vh] flex items-center justify-center p-5 sm:p-10 relative overflow-hidden"><div class="absolute inset-0 pointer-events-none opacity-20" style="background:radial-gradient(circle at 50% 20%,#0ea5e9,transparent 55%),radial-gradient(circle at 80% 85%,#10b981,transparent 45%)"></div><div class="relative w-full max-w-2xl text-center space-y-6"><div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/60 border border-emerald-400/50 text-emerald-300 text-xs font-mono-tech font-black tracking-widest"><i class="fa-solid fa-calendar-check"></i> UPDATE RESERVATION</div><h2 class="text-3xl sm:text-5xl font-black tracking-wider text-[#f5eab0]">預約下一次重大更新</h2><p class="text-sm sm:text-base text-[#b8c7a5]">支持 LEVEL-0 持續更新。完成預約即可領取一次性獎勵，感謝每一位玩家的支持。</p><div class="mx-auto max-w-md rounded-2xl border border-cyan-400/50 bg-slate-950/75 p-5 shadow-[0_0_35px_rgba(34,211,238,.15)]"><div class="text-xs tracking-[.25em] text-cyan-200/70 font-mono-tech">RESERVATION SUPPORT REWARD</div><div class="text-5xl sm:text-6xl font-black text-cyan-300 my-3">+500</div><div class="text-lg font-black text-amber-200"><i class="fa-solid fa-bolt mr-1"></i>能量核心</div><p class="text-xs text-slate-400 mt-2">每位玩家限領一次，預約紀錄會保存至雲端。</p></div><div id="update-reservation-status" class="text-sm text-slate-300" aria-live="polite">尚未預約</div><button id="update-reservation-btn" type="button" onclick="reserveUpdateAndClaim()" class="w-full max-w-md mx-auto px-6 py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-black text-base shadow-lg transition active:scale-[.98]"><i class="fa-solid fa-gift mr-2"></i>立即預約並領取 500 核心</button><p class="text-[11px] text-slate-500">預約代表你有興趣收到本系統更新資訊；此功能目前不會自動傳送手機通知。</p></div></section></div>
 
         </main>
 
@@ -2089,7 +2073,20 @@
             const frameClass = getAvatarFrameClass(frameId);
             const isCyber = frameId === 'cyber';
             const customFrame = window.customAvatarFrames?.[frameId];
-            const dragonOverlay = frameId === 'dragon' ? '<span class="dragon-avatar-orbit"></span>' : '';
+            const dragonOverlay = frameId === 'dragon' ? `
+                <span class="dragon-avatar-orbit" aria-hidden="true">
+                    <span class="dragon-orbit-track red"><svg class="dragon-svg" viewBox="0 0 140 140">
+                        <defs><linearGradient id="rdg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".3" stop-color="#ff9b32"/><stop offset=".7" stop-color="#e92b16"/><stop offset="1" stop-color="#74100d"/></linearGradient></defs>
+                        <path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="#4d0908" stroke-width="15" stroke-linecap="round"/><path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="url(#rdg)" stroke-width="10" stroke-linecap="round"/><path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="#ffe4a0" stroke-width="1.7" stroke-dasharray="2 6"/>
+                        <path d="M66 87 Q55 82 52 72 L43 69 L49 82 L39 88 L55 89 L62 99 L68 91Z" fill="#ef3c20" stroke="#ffd58a" stroke-width="2"/><path d="M56 77 Q45 62 35 67 M58 80 Q42 78 32 87 M61 75 Q54 58 58 49" fill="none" stroke="#ffcf73" stroke-width="2.3" stroke-linecap="round"/><path d="M47 69 L37 56 L52 62 M56 67 L57 51 L65 64" fill="none" stroke="#ffe5a8" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="77" r="2.2" fill="#fff7c7"/><path d="M39 83 Q27 84 22 78" fill="none" stroke="#fff0b0" stroke-width="1.8"/>
+                    </svg></span>
+                    <span class="dragon-orbit-track blue"><svg class="dragon-svg" viewBox="0 0 140 140">
+                        <defs><linearGradient id="bdg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4ffff"/><stop offset=".3" stop-color="#62dcff"/><stop offset=".7" stop-color="#168bff"/><stop offset="1" stop-color="#063b91"/></linearGradient></defs>
+                        <path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="#05285f" stroke-width="15" stroke-linecap="round"/><path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="url(#bdg)" stroke-width="10" stroke-linecap="round"/><path d="M70 8 C96 5 119 24 124 48 C130 75 111 101 87 106 C64 111 43 99 39 81 C35 64 48 49 65 48 C82 47 95 60 91 74 C88 85 77 91 66 87" fill="none" stroke="#d8fbff" stroke-width="1.7" stroke-dasharray="2 6"/>
+                        <path d="M66 87 Q55 82 52 72 L43 69 L49 82 L39 88 L55 89 L62 99 L68 91Z" fill="#168fff" stroke="#c5f7ff" stroke-width="2"/><path d="M56 77 Q45 62 35 67 M58 80 Q42 78 32 87 M61 75 Q54 58 58 49" fill="none" stroke="#a8f4ff" stroke-width="2.3" stroke-linecap="round"/><path d="M47 69 L37 56 L52 62 M56 67 L57 51 L65 64" fill="none" stroke="#e0ffff" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="77" r="2.2" fill="#fff"/><path d="M39 83 Q27 84 22 78" fill="none" stroke="#d8fbff" stroke-width="1.8"/>
+                    </svg></span>
+                    <i class="dragon-flame f1"></i><i class="dragon-flame f2"></i><i class="dragon-flame f3"></i><i class="dragon-flame f4"></i><i class="dragon-flame f5"></i>
+                </span>` : '';
             const customOverlay = customFrame?.image ? `<img class="custom-frame-overlay" src="${customFrame.image}" alt="自製頭像框">` : '';
             const overlays = isCyber ? `
                 <span class="cyber-binary-tag cyber-bit-tl">1</span>
@@ -2752,12 +2749,18 @@
             if (!container) return;
             const safeAvatar = (window.state.userAvatar && window.state.userAvatar.startsWith('data:image/'))
                 ? window.state.userAvatar : DEFAULT_AVATAR_URL;
-            container.innerHTML = AVATAR_FRAMES_DB.map(frame => {
-                const owned = window.state.ownedAvatarFrames.includes(frame.id);
+            const grantedId = window.playerAvatarFrames?.[window.currentUserUid] || '';
+            const grantedCustom = window.customAvatarFrames?.[grantedId];
+            const shopFrames = AVATAR_FRAMES_DB.filter(frame => !frame.fromAdmin || frame.id === grantedId)
+                .filter(frame => frame.id !== 'dragon' || frame.id === grantedId);
+            if (grantedCustom && !shopFrames.some(frame => frame.id === grantedId)) shopFrames.push({id:grantedCustom.id,name:grantedCustom.name || '管理員自製頭像框',cost:0,cssClass:'',badge:'管理員專屬贈送',fromAdmin:true});
+            container.innerHTML = shopFrames.map(frame => {
+                const owned = window.state.ownedAvatarFrames.includes(frame.id) || frame.id === grantedId;
                 const equipped = window.state.equippedAvatarFrame === frame.id;
                 let btnHtml = '';
                 if (equipped) btnHtml = `<button type="button" onclick="toggleEquipAvatarFrame('${frame.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 text-xs font-black">使用中（卸下）</button>`;
                 else if (owned) btnHtml = `<button type="button" onclick="toggleEquipAvatarFrame('${frame.id}')" class="px-3 py-1.5 rounded-lg bg-[#2e2815] hover:bg-[#3f3619] text-[#faf2c3] border border-[#8c7b38] text-xs font-bold">套用頭像框</button>`;
+                else if (frame.fromAdmin) btnHtml = `<span class="px-3 py-1.5 rounded-lg bg-fuchsia-950/80 text-fuchsia-200 border border-fuchsia-500/60 text-[11px] font-bold">管理員專屬贈送</span>`;
                 else if (frame.fromBoss) btnHtml = `<span class="px-3 py-1.5 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-700/50 text-[11px] font-bold">Boss 討伐獎勵</span>`;
                 else if (frame.fromLottery) btnHtml = `<span class="px-3 py-1.5 rounded-lg bg-emerald-950/70 text-emerald-400 border border-emerald-700/50 text-[11px] font-bold">賽博輪盤大獎</span>`;
                 else btnHtml = `<button type="button" onclick="buyAvatarFrame('${frame.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black"><i class="fa-solid fa-bolt mr-1"></i>購買 (${frame.cost})</button>`;
@@ -2780,7 +2783,7 @@
 
         window.buyAvatarFrame = function(frameId) {
             const frame = AVATAR_FRAMES_DB.find(f => f.id === frameId);
-            if (!frame || frame.fromLottery || frame.fromBoss) return;
+            if (!frame || frame.fromAdmin || frame.fromLottery || frame.fromBoss) return;
             if (window.state.ownedAvatarFrames.includes(frameId)) { window.toggleEquipAvatarFrame(frameId); return; }
             if (window.state.energyCores < frame.cost) { window.showToast(`能量核心不足（需要 ${frame.cost} 能量核心）`, 'error'); return; }
             window.state.energyCores -= frame.cost;
@@ -4065,6 +4068,19 @@
         const voiceRoomMembersRef = ref(db, "voiceRoom/members");
         const customAvatarFramesRef = ref(db, "adminAvatarFrames/catalog");
         const playerAvatarFramesRef = ref(db, "adminAvatarFrames/players");
+        const updateReservationRef = ref(db, `updateReservations/${window.currentUserUid}`);
+        window.reserveUpdateAndClaim = async function() {
+            const btn=document.getElementById('update-reservation-btn'), status=document.getElementById('update-reservation-status');
+            if(btn){btn.disabled=true;btn.textContent='正在確認預約紀錄…';}
+            try {
+                const result=await runTransaction(updateReservationRef,current=>current===null?{reservedAt:Date.now(),reward:500,rewardType:'energyCores'}:undefined);
+                if(result.committed){window.state.energyCores=Math.max(0,Number(window.state.energyCores)||0)+500;saveLocalPlayerItems();window.updateAllUI();if(status)status.innerHTML='<span class="text-emerald-300 font-black">預約成功！已獲得 500 能量核心。謝謝支持！</span>';window.showToast('預約成功！已發送 500 能量核心，謝謝支持！','success');}
+                else{if(status)status.innerHTML='<span class="text-amber-300 font-bold">你已經預約過了，每位玩家只能領取一次。</span>';window.showToast('你已經領取過預約獎勵了','info');}
+            }catch(err){console.error('update reservation failed',err);if(status)status.textContent='預約失敗，請稍後再試或檢查 Firebase 權限。';window.showToast('預約失敗，請檢查網路或 Firebase 權限','error');}
+            finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-gift mr-2"></i>立即預約並領取 500 核心';}}
+        };
+        get(updateReservationRef).then(snap=>{if(snap.exists()){const status=document.getElementById('update-reservation-status'),btn=document.getElementById('update-reservation-btn');if(status)status.innerHTML='<span class="text-emerald-300 font-black">你已完成預約。謝謝支持！</span>';if(btn){btn.disabled=true;btn.textContent='已預約（獎勵已領取）';}}}).catch(err=>console.warn('reservation status unavailable',err));
+
         window.customAvatarFrames = {};
         window.playerAvatarFrames = {};
 
@@ -4073,10 +4089,19 @@
             window.renderAdminAvatarFrameOptions?.();
             window.renderChatMessages?.();
             renderCustomAvatarFrameList();
+            renderAvatarFrameShopItems?.();
         });
         onValue(playerAvatarFramesRef, snap => {
             window.playerAvatarFrames = snap.val() || {};
+            const myGiftedFrame = window.playerAvatarFrames?.[window.currentUserUid];
+            if (myGiftedFrame) {
+                window.state.ownedAvatarFrames = Array.isArray(window.state.ownedAvatarFrames) ? window.state.ownedAvatarFrames : [];
+                if (!window.state.ownedAvatarFrames.includes(myGiftedFrame)) window.state.ownedAvatarFrames.push(myGiftedFrame);
+                window.state.equippedAvatarFrame = myGiftedFrame;
+                saveLocalPlayerItems?.();
+            }
             window.renderChatMessages?.();
+            renderAvatarFrameShopItems?.();
         });
 
         window.renderAdminAvatarFrameOptions = function() {
@@ -4125,7 +4150,7 @@
             catch(e){console.error(e);window.showToast('儲存失敗，可能是 Firebase 資料大小或規則限制', 'error');}
         };
         function renderCustomAvatarFrameList(){const el=document.getElementById('custom-avatar-frame-list');if(!el)return;const frames=Object.values(window.customAvatarFrames||{});el.innerHTML=frames.length?frames.map(f=>`<div class="flex items-center gap-2 rounded-lg bg-slate-900 p-2"><img src="${f.image}" class="w-10 h-10 object-contain"><span class="flex-1 text-xs text-white">${escapeHtml(f.name||'自製頭像框')}</span><button onclick="document.getElementById('admin-self-frame-select').value='${f.id}'" class="text-xs text-amber-300">選取</button></div>`).join(''):'<p class="text-xs text-slate-500">尚未製作自訂頭像框</p>';}
-        window.previewDragonAvatarFrame=function(){const box=document.getElementById('avatar-frame-studio-preview');const img=document.getElementById('avatar-frame-studio-preview-img');if(!box||!img)return;img.src=window.state.userAvatar||DEFAULT_AVATAR_URL;box.querySelector('.dragon-avatar-orbit')?.remove();box.insertAdjacentHTML('beforeend','<span class="dragon-avatar-orbit"></span>');};
+        window.previewDragonAvatarFrame=function(){const box=document.getElementById('avatar-frame-studio-preview');const img=document.getElementById('avatar-frame-studio-preview-img');if(!box||!img)return;img.src=window.state.userAvatar||DEFAULT_AVATAR_URL;box.querySelector('.dragon-avatar-orbit')?.remove();const rendered=renderAvatarWithFrameHtml(window.state.userAvatar||DEFAULT_AVATAR_URL,'dragon','w-full h-full rounded-full object-cover','','');const temp=document.createElement('div');temp.innerHTML=rendered;const overlay=temp.querySelector('.dragon-avatar-orbit');if(overlay)box.appendChild(overlay);};
 
 
         const pageLoadedAt = Date.now();
