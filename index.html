@@ -727,6 +727,10 @@
                             <span>私訊</span>
                             <span id="unread-dm-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-cyan-400 text-stone-950 text-[10px] font-mono-tech font-black">!</span>
                         </button>
+                        <button type="button" onclick="switchTab('coming-soon')" id="tab-coming-soon" class="px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] flex items-center gap-1.5">
+                            <i class="fa-solid fa-person-digging text-amber-400"></i>
+                            <span>敬請期待</span>
+                        </button>
                     </div>
 
                     <div id="valuation-controls" class="flex items-center gap-2">
@@ -1167,6 +1171,32 @@
                         </form>
                     </div>
                 </div>
+            </div>
+
+            <!-- 分頁 5：敬請期待／施工中 -->
+            <div id="view-coming-soon" class="hidden">
+                <section class="backrooms-panel rounded-2xl border border-amber-500/50 min-h-[65vh] flex items-center justify-center p-6 sm:p-10">
+                    <div class="w-full max-w-xl text-center space-y-8">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-950/50 border border-amber-500/50 text-amber-300 text-xs font-mono-tech font-black tracking-widest">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                UNDER CONSTRUCTION
+                            </div>
+                            <h2 class="text-3xl sm:text-5xl font-black tracking-widest text-[#f5eab0] mt-5">敬請期待</h2>
+                            <p class="text-sm text-[#a39765] mt-3">此區域正在施工中，更多內容即將開放。</p>
+                        </div>
+
+                        <div class="relative mx-auto w-full max-w-md overflow-hidden rounded-xl border-4 border-amber-400 bg-[#171307] shadow-[0_0_35px_rgba(245,158,11,0.18)]">
+                            <div class="h-5 bg-[repeating-linear-gradient(135deg,#fbbf24_0px,#fbbf24_18px,#171307_18px,#171307_36px)]"></div>
+                            <div class="py-12 sm:py-16 px-5">
+                                <i class="fa-solid fa-person-digging text-6xl sm:text-7xl text-amber-400 mb-5"></i>
+                                <div class="text-xl sm:text-2xl font-black tracking-[0.2em] text-amber-300">施工警戒區</div>
+                                <div class="text-[10px] font-mono-tech tracking-[0.25em] text-amber-100/60 mt-3">CAUTION // WORK IN PROGRESS</div>
+                            </div>
+                            <div class="h-5 bg-[repeating-linear-gradient(135deg,#fbbf24_0px,#fbbf24_18px,#171307_18px,#171307_36px)]"></div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
         </main>
@@ -3522,7 +3552,7 @@
         window.switchTab = function(tabName) {
             if (tabName !== 'chat' && window.state.chatFullscreen) window.setChatFullscreen(false);
             window.state.activeTab = tabName;
-            ['calculator', 'market', 'chat', 'dm'].forEach(t => {
+            ['calculator', 'market', 'chat', 'dm', 'coming-soon'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
                 if (!view || !btn) return;
