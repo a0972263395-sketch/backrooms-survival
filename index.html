@@ -759,6 +759,39 @@
         .af-chronos-overlay .af-detail-a {transform:rotate(0deg);}.af-chronos-overlay .af-detail-b {height:17px;transform:rotate(120deg);}.af-chronos-overlay .af-detail-c {height:13px;transform:rotate(240deg);}
         @media (prefers-reduced-motion:reduce) { .admin-special-frame-overlay *, .admin-special-frame-overlay:before,.admin-special-frame-overlay:after {animation:none !important;} }
 
+
+        /* 黑影 AI 專屬頭像框：黑曜核心、紫色資料裂隙與環形掃描光 */
+        @keyframes shadowcore-pulse { 0%,100% { filter: drop-shadow(0 0 5px #8b5cf6) drop-shadow(0 0 12px #4c1d95); } 50% { filter: drop-shadow(0 0 10px #c084fc) drop-shadow(0 0 22px #7c3aed); } }
+        @keyframes shadowcore-scan { 0% { transform: rotate(0deg); opacity:.65; } 50% { opacity:1; } 100% { transform: rotate(360deg); opacity:.65; } }
+        .avatar-frame-shadowcore { border: 3px solid #a78bfa !important; outline: 2px solid rgba(34,211,238,.8); outline-offset: 2px; animation: shadowcore-pulse 2.2s ease-in-out infinite; }
+        .af-shadowcore-overlay { position:absolute; inset:-7px; border-radius:50%; pointer-events:none; border:2px solid transparent; background: conic-gradient(from 0deg, transparent 0 12%, #c084fc 17%, #22d3ee 24%, transparent 31% 55%, #7c3aed 63%, transparent 72% 100%) border-box; -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation:shadowcore-scan 5s linear infinite; filter:drop-shadow(0 0 5px #8b5cf6); }
+        .af-shadowcore-overlay:before { content:'✦'; position:absolute; top:-7px; left:calc(50% - 7px); color:#e9d5ff; font-size:14px; text-shadow:0 0 8px #a855f7,0 0 14px #22d3ee; }
+        .af-shadowcore-overlay:after { content:'AI'; position:absolute; bottom:-9px; right:-5px; font:900 8px/14px 'Share Tech Mono',monospace; color:#e9d5ff; background:#1e103d; border:1px solid #a78bfa; border-radius:5px; padding:0 3px; box-shadow:0 0 8px #8b5cf6; }
+
+
+/* ===== 神聖天界頭像框：六翼天使白金神座 ===== */
+.avatar-frame-divineheaven{position:relative!important;z-index:2;border:2px solid #fff0bd!important;box-shadow:0 0 0 2px #a86c19,0 0 9px #fff5cf,0 0 22px #e5ad3d,0 0 38px rgba(255,222,143,.72)!important}
+.af-divineheaven-overlay{position:absolute;inset:-42%;z-index:6;pointer-events:none;overflow:visible;isolation:isolate;filter:drop-shadow(0 0 4px rgba(255,218,132,.9))}
+.af-divineheaven-overlay svg{width:100%;height:100%;overflow:visible;display:block}
+.af-divineheaven-overlay .dh-halo{fill:none;stroke:#ffe8a6;stroke-width:1.15;opacity:.88;transform-origin:100px 100px;animation:dh-orbit 13s linear infinite}
+.af-divineheaven-overlay .dh-halo.alt{stroke:#fff9e8;stroke-dasharray:2 5;animation-duration:19s;animation-direction:reverse}
+.af-divineheaven-overlay .dh-wing{transform-origin:100px 100px;animation:dh-wing-breathe 4.8s ease-in-out infinite}
+.af-divineheaven-overlay .dh-wing.right{transform:scaleX(-1);transform-origin:100px 100px}
+.af-divineheaven-overlay .dh-wing.mid{animation-delay:-1.1s}.af-divineheaven-overlay .dh-wing.low{animation-delay:-2.2s}
+.af-divineheaven-overlay .dh-feather{fill:url(#dhFeather);stroke:#dcae56;stroke-width:.65}
+.af-divineheaven-overlay .dh-gold{fill:url(#dhGold);stroke:#fff0b9;stroke-width:.75}
+.af-divineheaven-overlay .dh-core{fill:url(#dhGem);stroke:#fff8df;stroke-width:1.2;filter:url(#dhGlow)}
+.af-divineheaven-overlay .dh-flame{fill:none;stroke:#fff1b8;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:5 7;animation:dh-flame 2.4s linear infinite}
+.af-divineheaven-overlay .dh-spark{fill:#fff8d9;filter:url(#dhGlow);animation:dh-spark 1.8s ease-in-out infinite alternate}
+.af-divineheaven-overlay .dh-spark.s2{animation-delay:-.7s}.af-divineheaven-overlay .dh-spark.s3{animation-delay:-1.2s}
+.af-divineheaven-overlay .dh-crown{transform-origin:100px 35px;animation:dh-crown 3.8s ease-in-out infinite}
+@keyframes dh-orbit{to{transform:rotate(360deg)}}
+@keyframes dh-wing-breathe{0%,100%{opacity:.96}50%{opacity:1;filter:brightness(1.22)}}
+@keyframes dh-flame{to{stroke-dashoffset:-48;opacity:.35}}
+@keyframes dh-spark{from{opacity:.35;transform:scale(.65)}to{opacity:1;transform:scale(1.25)}}
+@keyframes dh-crown{0%,100%{filter:drop-shadow(0 0 3px #f4c86d)}50%{filter:drop-shadow(0 0 11px #fff2bd)}}
+@media(prefers-reduced-motion:reduce){.af-divineheaven-overlay *{animation:none!important}}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-stone-950 scanlines">
@@ -2180,6 +2213,8 @@
             { id: 'solareclipse', name: '日蝕聖環頭像框', cost: 0, cssClass: 'avatar-frame-solareclipse', badge: '日冕光焰、日蝕暗核與金色耀斑', fromAdmin: true },
             { id: 'ancientrune', name: '遠古符文頭像框', cost: 0, cssClass: 'avatar-frame-ancientrune', badge: '古代符文環繞、符印亮起與秘法脈衝', fromAdmin: true },
             { id: 'chronos', name: '時空守望者頭像框', cost: 0, cssClass: 'avatar-frame-chronos', badge: '雙層時鐘環、刻度流光與時空刻痕', fromAdmin: true },
+            { id: 'shadowcore', name: '黑影・資料核心', cost: 0, cssClass: 'avatar-frame-shadowcore', badge: '黑曜核心、紫色資料裂隙、環形掃描光', fromAdmin: true },
+            { id: 'divineheaven', name: '神聖天界頭像框', cost: 0, cssClass: 'avatar-frame-divineheaven', badge: '六翼天使、白金聖環、神聖聖焰與皇冠核心', fromAdmin: true },
             { id: 'boss', name: 'Boss 討伐專屬頭像框', cost: 0, cssClass: 'avatar-frame-boss', badge: '討伐 Boss 並存活專屬獎勵', fromBoss: true },
             { id: 'cyber', name: '豪華賽博頭像框', cost: 0, cssClass: 'avatar-frame-cyber', badge: '1/0 二進位閃爍＋綠色雷電＋2秒破裂入場', fromLottery: true },
             { id: 'mech', name: '機械頭像框', cost: 35, cssClass: 'avatar-frame-mech', badge: '鋼鐵齒輪掃描特效', fromLottery: false },
@@ -2348,7 +2383,7 @@
             const frameClass = getAvatarFrameClass(frameId);
             const isCyber = frameId === 'cyber';
             // 13 款管理員贈送頭像框各自使用獨立造型；飛龍保持原版。
-            const adminAnimatedFrameIds = ['disco','vipframe','blueflame','voidcore','plasmastorm','galaxy','glitch','toxic','thunder','frostcrown','solareclipse','ancientrune','chronos'];
+            const adminAnimatedFrameIds = ['disco','vipframe','blueflame','voidcore','plasmastorm','galaxy','glitch','toxic','thunder','frostcrown','solareclipse','ancientrune','chronos','shadowcore','divineheaven'];
             const isSpecialFrame = adminAnimatedFrameIds.includes(frameId);
             const customFrame = window.customAvatarFrames?.[frameId];
             const dragonOverlay = frameId === 'dragon' ? `
@@ -2374,8 +2409,9 @@
                     <i class="dragon-flame f1"></i><i class="dragon-flame f2"></i><i class="dragon-flame f3"></i><i class="dragon-flame f4"></i>
                 </span>` : '';
             const customOverlay = customFrame?.image ? `<img class="custom-frame-overlay" src="${customFrame.image}" alt="自製頭像框">` : '';
-            const adminFrameMarks = {disco:'✦',vipframe:'♛',blueflame:'🔥',voidcore:'VOID',plasmastorm:'PULSE',galaxy:'✧',glitch:'ERR',toxic:'BIO',thunder:'VOLT',frostcrown:'❄',solareclipse:'SOL',ancientrune:'ᚱ',chronos:'◷'};
-            const specialOverlay = adminAnimatedFrameIds.includes(frameId) ? `<span class="special-frame-overlay admin-special-frame-overlay af-${frameId}-overlay" aria-hidden="true"><span class="admin-frame-mark af-mark">${adminFrameMarks[frameId] || '★'}</span><i class="af-detail af-detail-a"></i><i class="af-detail af-detail-b"></i><i class="af-detail af-detail-c"></i></span>` : '';
+            const adminFrameMarks = {disco:'✦',vipframe:'♛',blueflame:'🔥',voidcore:'VOID',plasmastorm:'PULSE',galaxy:'✧',glitch:'ERR',toxic:'BIO',thunder:'VOLT',frostcrown:'❄',solareclipse:'SOL',ancientrune:'ᚱ',chronos:'◷',shadowcore:'AI',divineheaven:'✧'};
+            const divineOverlay = frameId === 'divineheaven' ? `<span class="af-divineheaven-overlay" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation"><defs><linearGradient id="dhFeather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef4"/><stop offset=".48" stop-color="#fff0c9"/><stop offset="1" stop-color="#c98b32"/></linearGradient><linearGradient id="dhGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8d8"/><stop offset=".45" stop-color="#e8b64e"/><stop offset="1" stop-color="#8c5418"/></linearGradient><radialGradient id="dhGem"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff2b6"/><stop offset=".72" stop-color="#d99a35"/><stop offset="1" stop-color="#8c4c13"/></radialGradient><filter id="dhGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="dh-halo" cx="100" cy="100" r="88"/><ellipse class="dh-halo alt" cx="100" cy="100" rx="96" ry="72"/><g class="dh-wing upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing right upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing right mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><g class="dh-wing right low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><path class="dh-flame" d="M17 100 Q5 83 17 68 M183 100 Q195 83 183 68 M40 160 Q28 174 42 185 M160 160 Q172 174 158 185"/><g class="dh-crown"><path class="dh-gold" d="M78 43 L83 25 L94 37 L100 17 L107 37 L119 25 L123 45 L116 52 L84 52Z"/><path class="dh-core" d="M100 28 L106 38 L100 46 L94 38Z"/></g><path class="dh-gold" d="M72 151 Q100 166 128 151 L121 163 Q100 173 79 163Z"/><path class="dh-core" d="M100 151 L109 160 L100 171 L91 160Z"/><circle class="dh-spark s1" cx="21" cy="57" r="2.4"/><circle class="dh-spark s2" cx="178" cy="58" r="2.2"/><circle class="dh-spark s3" cx="100" cy="9" r="2.6"/><circle class="dh-spark s2" cx="29" cy="151" r="1.8"/><circle class="dh-spark s1" cx="171" cy="149" r="1.8"/></svg></span>` : '';
+            const specialOverlay = divineOverlay || (frameId === 'shadowcore' ? `<span class="af-shadowcore-overlay" aria-hidden="true"></span>` : (adminAnimatedFrameIds.includes(frameId) ? `<span class="special-frame-overlay admin-special-frame-overlay af-${frameId}-overlay" aria-hidden="true"><span class="admin-frame-mark af-mark">${adminFrameMarks[frameId] || '★'}</span><i class="af-detail af-detail-a"></i><i class="af-detail af-detail-b"></i><i class="af-detail af-detail-c"></i></span>` : ''));
             const overlays = isCyber ? `
                 <span class="cyber-binary-tag cyber-bit-tl">1</span>
                 <span class="cyber-binary-tag cyber-bit-tr">0</span>
@@ -3039,7 +3075,7 @@
                 ? window.state.userAvatar : DEFAULT_AVATAR_URL;
             const grantedId = window.playerAvatarFrames?.[window.currentUserUid] || '';
             const grantedCustom = window.customAvatarFrames?.[grantedId];
-            const shopFrames = AVATAR_FRAMES_DB.filter(frame => !frame.fromAdmin || frame.id === grantedId)
+            const shopFrames = AVATAR_FRAMES_DB.filter(frame => !frame.fromAdmin || frame.id === grantedId || (frame.id === 'shadowcore' && window.shadowAIRewardOwned === true))
                 .filter(frame => frame.id !== 'dragon' || frame.id === grantedId);
             if (grantedCustom && !shopFrames.some(frame => frame.id === grantedId)) shopFrames.push({id:grantedCustom.id,name:grantedCustom.name || '管理員自製頭像框',cost:0,cssClass:'',badge:'管理員專屬贈送',fromAdmin:true});
             container.innerHTML = shopFrames.map(frame => {
@@ -4431,11 +4467,11 @@
             const myGiftedFrame = window.playerAvatarFrames?.[window.currentUserUid] || '';
             window.state.ownedAvatarFrames = Array.isArray(window.state.ownedAvatarFrames) ? window.state.ownedAvatarFrames : [];
             const adminOnlyFrameIds = AVATAR_FRAMES_DB.filter(frame => frame.fromAdmin).map(frame => frame.id);
-            window.state.ownedAvatarFrames = window.state.ownedAvatarFrames.filter(id => !adminOnlyFrameIds.includes(id) || id === myGiftedFrame);
+            window.state.ownedAvatarFrames = window.state.ownedAvatarFrames.filter(id => !adminOnlyFrameIds.includes(id) || id === myGiftedFrame || (id === 'shadowcore' && window.shadowAIRewardOwned === true));
             if (myGiftedFrame) {
                 if (!window.state.ownedAvatarFrames.includes(myGiftedFrame)) window.state.ownedAvatarFrames.push(myGiftedFrame);
                 window.state.equippedAvatarFrame = myGiftedFrame;
-            } else if (adminOnlyFrameIds.includes(window.state.equippedAvatarFrame)) {
+            } else if (adminOnlyFrameIds.includes(window.state.equippedAvatarFrame) && !(window.state.equippedAvatarFrame === 'shadowcore' && window.shadowAIRewardOwned === true)) {
                 window.state.equippedAvatarFrame = '';
             }
             saveLocalPlayerItems?.();
@@ -5968,6 +6004,90 @@
                 badge.textContent = "連線異常";
             }
         });
+
+
+        // ===== 黑影 AI：獨立資料路徑，不修改原聊天、私訊或玩家資料 =====
+        const shadowRoot = ref(db, 'shadowAI');
+        const shadowKnowledgeRef = ref(db, 'shadowAI/knowledge');
+        const shadowRewardRef = ref(db, `shadowAI/rewards/${window.currentUserUid}`);
+        const shadowConversationRef = ref(db, `shadowAI/conversations/${window.currentUserUid}`);
+        const shadowUnknownRef = ref(db, 'shadowAI/unknownQuestions');
+        let shadowSharedKnowledge = {};
+        let shadowKnowledgeReady = false;
+        const shadowBuiltins = [
+            {id:'builtin-meg',question:'MEG 是什麼？',answer:'在這份遊戲資料中，MEG 就是巡邏／警察的稱呼，不另外拆成不同組織。',aliases:['meg','巡邏','警察','巡邏隊','meg是什麼']},
+            {id:'builtin-weapon-durability',question:'武器耐久是多少？',answer:'依照目前提供的遊戲規則，武器耐久為 100 點。',aliases:['武士刀耐久','刀耐久','武器耐久','耐久多少','耐久值']},
+            {id:'builtin-attributes',question:'力量、敏捷、防禦最高幾級？',answer:'力量、敏捷、防禦的最高等級都是 20 級。',aliases:['力量上限','敏捷上限','防禦上限','屬性最高等級','屬性上限']},
+            {id:'builtin-rarity',question:'物品稀有度有哪些？',answer:'由低至高依序是：普通、藍、深藍、紫、小紅、大紅、金槍、獨家。',aliases:['稀有度','品質順序','物品等級','裝備稀有度']},
+            {id:'builtin-basic',question:'什麼是 NPC？',answer:'NPC 是非玩家角色，通常由遊戲控制，可能提供交易、任務或其他互動。',aliases:['npc意思','非玩家角色','遊戲角色']},
+            {id:'builtin-pvp',question:'PVP 是什麼？',answer:'PVP 指玩家對玩家的互動或戰鬥。',aliases:['玩家對玩家','pvp意思']},
+            {id:'builtin-pve',question:'PVE 是什麼？',answer:'PVE 指玩家面對遊戲環境、怪物或系統挑戰。',aliases:['玩家對環境','pve意思']}
+        ];
+        const shadowAliases = {'買':'購買','賣':'出售','怎麼拿':'如何取得','去哪拿':'如何取得','在哪':'位置','多少':'價格或數量','耐久':'耐久度','防禦':'防禦力','敏捷':'敏捷度'};
+        const shadowNormalize = value => String(value||'').toLowerCase().replace(/[？?！!，,。．.、\s]/g,'').replace(/怎麼拿|去哪拿/g,'如何取得').replace(/買/g,'購買').replace(/賣/g,'出售');
+        const shadowHash = value => { let h=2166136261; for (const c of value) { h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0).toString(36); };
+        const shadowEscape = value => String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function shadowTerms(value){
+            const n=shadowNormalize(value);const terms=new Set();
+            for(let i=0;i<n.length;i++){terms.add(n.slice(i,i+1));if(i+1<n.length)terms.add(n.slice(i,i+2));}
+            return terms;
+        }
+        function shadowSimilarity(a,b){
+            if(!a||!b)return 0;if(a===b)return 1;
+            if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)*.92;
+            const A=shadowTerms(a),B=shadowTerms(b);let common=0;for(const t of A)if(B.has(t))common++;
+            return (2*common)/(A.size+B.size);
+        }
+        function shadowMatch(question) {
+            const q=shadowNormalize(question);let best=null,score=0;
+            const entries=[...shadowBuiltins,...Object.entries(shadowSharedKnowledge).map(([id,v])=>({id,...v}))];
+            for(const item of entries){
+                if(!item||!item.answer||!item.question)continue;
+                const candidates=[item.question,...(Array.isArray(item.aliases)?item.aliases:[]),...(Array.isArray(item.keywords)?item.keywords:[])];
+                let itemScore=0;for(const c of candidates)itemScore=Math.max(itemScore,shadowSimilarity(q,shadowNormalize(c)));
+                if(itemScore>score){score=itemScore;best=item;}
+            }
+            return score>=.43?best:null;
+        }
+        function shadowEnsurePanel(){
+            if(document.getElementById('shadow-ai-launch'))return;
+            const style=document.createElement('style'); style.textContent=`#shadow-ai-launch{position:fixed;right:16px;bottom:86px;z-index:90;background:linear-gradient(135deg,#21113d,#090b19);border:1px solid #a78bfa;color:#f5eaff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 0 18px #7c3aed88;cursor:pointer}#shadow-ai-panel{position:fixed;z-index:120;right:12px;bottom:145px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,650px);display:none;background:linear-gradient(160deg,#171126,#080b16 65%);border:1px solid #8b5cf6;border-radius:18px;box-shadow:0 0 35px #6d28d988;color:#eee7ff;overflow:hidden;font-family:'Noto Sans TC',sans-serif}#shadow-ai-panel.open{display:flex;flex-direction:column}#shadow-ai-log{padding:12px;overflow:auto;min-height:170px;max-height:38vh;display:flex;flex-direction:column;gap:9px}.shadow-msg{padding:9px 11px;border-radius:12px;background:#251b3a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.shadow-msg.user{align-self:flex-end;background:#31245a}.shadow-ai-input{width:100%;background:#0c1020;border:1px solid #514078;border-radius:9px;padding:10px;color:white;font-size:13px}.shadow-ai-action{background:#6d28d9;color:white;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}.shadow-ai-secondary{background:#20263b;color:#ddd6fe;border:1px solid #514078;border-radius:9px;padding:8px 10px;font-size:12px}#shadow-ai-panel textarea{resize:vertical}`; document.head.appendChild(style);
+            const launch=document.createElement('button'); launch.id='shadow-ai-launch'; launch.textContent='◈ 黑影 AI'; launch.onclick=()=>document.getElementById('shadow-ai-panel').classList.toggle('open');
+            const panel=document.createElement('section'); panel.id='shadow-ai-panel'; panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">LEVEL-0 知識終端</div></div><button id="shadow-ai-close" class="shadow-ai-secondary">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。直接詢問遊戲問題；若我沒有可靠答案，會記錄問題。你也可以直接提供新知識。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="輸入你想問黑影的問題…"></textarea><div style="display:flex;gap:8px"><button id="shadow-ai-ask" class="shadow-ai-action" style="flex:1">送出問題</button><button id="shadow-ai-learn-toggle" class="shadow-ai-secondary">提供新知識</button></div><div id="shadow-ai-learn" style="display:none;gap:7px"><input id="shadow-ai-new-q" class="shadow-ai-input" placeholder="新問題／詞語"><textarea id="shadow-ai-new-a" rows="2" class="shadow-ai-input" placeholder="正確答案或資料"></textarea><button id="shadow-ai-learn-submit" class="shadow-ai-action">直接納入共享知識庫</button><div style="font-size:10px;color:#b8a9d3">提交後所有玩家都能查詢；請勿輸入個人資料或密碼。</div></div></div>`;
+            document.body.append(launch,panel);
+            panel.querySelector('#shadow-ai-close').onclick=()=>panel.classList.remove('open');
+            panel.querySelector('#shadow-ai-learn-toggle').onclick=()=>{const x=panel.querySelector('#shadow-ai-learn');x.style.display=x.style.display==='grid'?'none':'grid';};
+            panel.querySelector('#shadow-ai-ask').onclick=shadowAsk;
+            panel.querySelector('#shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});
+            panel.querySelector('#shadow-ai-learn-submit').onclick=shadowSubmitKnowledge;
+        }
+        function shadowAppend(text,isUser=false){const log=document.getElementById('shadow-ai-log');if(!log)return;const div=document.createElement('div');div.className='shadow-msg'+(isUser?' user':'');div.textContent=text;log.appendChild(div);log.scrollTop=log.scrollHeight;}
+        async function shadowAsk(){
+            const input=document.getElementById('shadow-ai-question');const q=input?.value.trim();if(!q)return;input.value='';shadowAppend(q,true);
+            const found=shadowMatch(q);let answer='';
+            if(found){answer=found.answer||'我找到相關資料，但這筆資料尚未填寫完整答案。';}
+            else{
+                answer='這個問題目前沒有足夠的已確認資料。我已嘗試比對現有知識，但不會把猜測說成官方規則。問題已幫你記錄；如果你知道答案，可以按「提供新知識」直接補充。';
+                try{const key=shadowHash(shadowNormalize(q));const node=ref(db,`shadowAI/unknownQuestions/${key}`);await runTransaction(node,current=>({question:q,normalized:shadowNormalize(q),count:(current?.count||0)+1,lastAskedAt:Date.now(),firstAskedAt:current?.firstAskedAt||Date.now(),lastAskedBy:window.currentUserUid||'unknown'}));}catch(e){console.warn('shadow unknown question write failed',e);answer+='（目前資料庫拒絕記錄，請檢查 shadowAI 路徑的 Firebase Rules。）';}
+            }
+            shadowAppend(answer);
+            try{await push(shadowConversationRef,{question:q,answer,createdAt:Date.now(),matchedKnowledgeId:found?.id||null});}catch(e){console.warn('shadow conversation save failed',e);}
+            await shadowGrantReward();
+        }
+        async function shadowSubmitKnowledge(){
+            const q=document.getElementById('shadow-ai-new-q')?.value.trim();const a=document.getElementById('shadow-ai-new-a')?.value.trim();if(!q||!a){shadowAppend('請填寫問題與答案。');return;}if(q.length>180||a.length>1200){shadowAppend('問題最多 180 字，答案最多 1,200 字，請縮短後再提交。');return;}
+            try{const newRef=push(shadowKnowledgeRef);await set(newRef,{question:q,answer:a,aliases:[],keywords:[],contributorUid:window.currentUserUid||'unknown',contributorName:window.state?.userNickname||'玩家',createdAt:Date.now(),source:'player-submission'});shadowSharedKnowledge[newRef.key]={question:q,answer:a,contributorUid:window.currentUserUid,createdAt:Date.now()};shadowAppend('已直接納入共享知識庫。其他玩家在資料同步後即可查到這筆資料。');document.getElementById('shadow-ai-new-q').value='';document.getElementById('shadow-ai-new-a').value='';document.getElementById('shadow-ai-learn').style.display='none';await shadowGrantReward();}
+            catch(e){console.error(e);shadowAppend('加入失敗：Firebase 尚未允許 shadowAI/knowledge 寫入。原有資料沒有被更動。');}
+        }
+        async function shadowGrantReward(){
+            if(window.shadowAIRewardOwned)return;
+            try{await set(shadowRewardRef,{owned:true,frameId:'shadowcore',grantedAt:Date.now(),reason:'first-shadow-ai-use'});window.shadowAIRewardOwned=true;window.state.ownedAvatarFrames=Array.isArray(window.state.ownedAvatarFrames)?window.state.ownedAvatarFrames:[];if(!window.state.ownedAvatarFrames.includes('shadowcore'))window.state.ownedAvatarFrames.push('shadowcore');window.state.equippedAvatarFrame='shadowcore';saveLocalPlayerItems?.();window.renderChatMessages?.();window.showToast?.('已獲得黑影專屬頭像框：黑影・資料核心！','success');shadowAppend('已解鎖專屬頭像框「黑影・資料核心」，並自動裝備。');}
+            catch(e){console.warn('shadow reward write failed',e);shadowAppend('已完成黑影互動，但獎勵同步失敗；請稍後再試。');}
+        }
+        onValue(shadowKnowledgeRef,snap=>{shadowSharedKnowledge=snap.val()||{};shadowKnowledgeReady=true;});
+        onValue(shadowRewardRef,snap=>{if(snap.exists()&&snap.val()?.owned){window.shadowAIRewardOwned=true;window.state.ownedAvatarFrames=Array.isArray(window.state.ownedAvatarFrames)?window.state.ownedAvatarFrames:[];if(!window.state.ownedAvatarFrames.includes('shadowcore'))window.state.ownedAvatarFrames.push('shadowcore');saveLocalPlayerItems?.();window.renderChatMessages?.();renderAvatarFrameShopItems?.();}});
+        shadowEnsurePanel();
+        // 基本用語先以內建知識提供；玩家新增內容才寫入共享 Firebase 知識庫。
     </script>
 </body>
                     </html>
