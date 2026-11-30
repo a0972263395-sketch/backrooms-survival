@@ -791,7 +791,32 @@
 @keyframes dh-spark{from{opacity:.35;transform:scale(.65)}to{opacity:1;transform:scale(1.25)}}
 @keyframes dh-crown{0%,100%{filter:drop-shadow(0 0 3px #f4c86d)}50%{filter:drop-shadow(0 0 11px #fff2bd)}}
 @media(prefers-reduced-motion:reduce){.af-divineheaven-overlay *{animation:none!important}}
+/* 神聖天界 2.0：多層聖環、神光柱、聖焰、雷弧與星塵；中央頭像保持清晰 */
+.af-divineheaven-overlay{inset:-55%;filter:drop-shadow(0 0 7px rgba(255,226,153,.95)) drop-shadow(0 0 18px rgba(255,190,72,.65))}
+.af-divineheaven-overlay:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse at 50% 8%,rgba(255,250,220,.46),transparent 34%),radial-gradient(circle,transparent 47%,rgba(255,218,125,.18) 50%,transparent 66%);animation:dh-aura-pulse 2.8s ease-in-out infinite;mix-blend-mode:screen}
+.af-divineheaven-overlay:after{content:"✦  ✧  ✦";position:absolute;left:50%;top:3%;transform:translateX(-50%);font-size:clamp(10px,2vw,18px);letter-spacing:12px;color:#fff9dc;text-shadow:0 0 8px #fff,0 0 18px #eab54e;white-space:nowrap;animation:dh-crown 2.2s ease-in-out infinite}
+.af-divineheaven-overlay .dh-halo.h3{stroke:#fffdf0;stroke-width:.8;stroke-dasharray:1 4;animation-duration:8s}
+.af-divineheaven-overlay .dh-halo.h4{stroke:#e8b34e;stroke-width:1.4;stroke-dasharray:14 5 2 5;animation-duration:23s;animation-direction:reverse}
+.af-divineheaven-overlay .dh-wing{filter:drop-shadow(0 0 4px rgba(255,239,190,.9))}
+.af-divineheaven-overlay .dh-lightning{fill:none;stroke:#fffef0;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 5;filter:url(#dhGlow);animation:dh-lightning-flash 2.7s steps(1,end) infinite}
+.af-divineheaven-overlay .dh-rune{fill:#fff0b7;font-size:7px;font-weight:900;opacity:.8;filter:url(#dhGlow);transform-origin:100px 100px;animation:dh-orbit 28s linear infinite}
+.af-divineheaven-overlay .dh-pillar{stroke:url(#dhGold);stroke-width:2;opacity:.45;filter:url(#dhGlow);animation:dh-pillar 2.4s ease-in-out infinite alternate}
+.af-divineheaven-overlay .dh-extra-spark{fill:#fffdf0;filter:url(#dhGlow);animation:dh-spark 1.3s ease-in-out infinite alternate}
+@keyframes dh-aura-pulse{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes dh-lightning-flash{0%,72%,76%,100%{opacity:0}73%,75%{opacity:1}}
+@keyframes dh-pillar{from{opacity:.18}to{opacity:.8}}
+@media(prefers-reduced-motion:reduce){.af-divineheaven-overlay,.af-divineheaven-overlay:before,.af-divineheaven-overlay:after{animation:none!important}}
 
+
+
+.pk-hero{background:radial-gradient(circle at 50% 0%,rgba(217,70,239,.24),transparent 45%),linear-gradient(145deg,#170d2b,#090817 70%);box-shadow:inset 0 0 55px rgba(168,85,247,.12),0 0 30px rgba(192,38,211,.12)}
+.pk-note-field{height:340px;max-height:48vh;min-height:260px;position:relative;overflow:hidden;border:1px solid rgba(216,180,254,.35);border-radius:16px;background:linear-gradient(180deg,rgba(30,20,54,.95),rgba(5,9,24,.98));touch-action:manipulation}
+.pk-lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none}.pk-lanes>div{border-right:1px solid rgba(216,180,254,.13);background:linear-gradient(180deg,rgba(139,92,246,.025),rgba(217,70,239,.09))}.pk-lanes>div:nth-child(even){background:linear-gradient(180deg,rgba(34,211,238,.025),rgba(34,211,238,.07))}
+.pk-hit-line{position:absolute;left:0;right:0;bottom:48px;height:3px;background:linear-gradient(90deg,transparent,#fff,#e879f9,#fff,transparent);box-shadow:0 0 12px #e879f9;z-index:3}
+.pk-lane-labels{position:absolute;bottom:8px;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;color:#f5d0fe;font:900 12px monospace;z-index:4}
+.pk-note{position:absolute;top:-34px;z-index:5;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#fff,#f0abfc 35%,#9333ea 75%);color:#fff;font-size:17px;line-height:1;box-shadow:0 0 12px #e879f9,0 0 25px rgba(217,70,239,.8);animation:pk-note-fall 1.8s linear forwards;touch-action:manipulation}
+@keyframes pk-note-fall{to{top:calc(100% - 56px);transform:rotate(180deg);filter:brightness(1.3)}}
+@media(prefers-reduced-motion:reduce){.pk-note{animation-duration:3s!important}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-stone-950 scanlines">
@@ -967,6 +992,9 @@
                             <i class="fa-solid fa-envelope text-cyan-400"></i>
                             <span>私訊</span>
                             <span id="unread-dm-badge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-cyan-400 text-stone-950 text-[10px] font-mono-tech font-black">!</span>
+                        </button>
+                        <button type="button" onclick="switchTab('pk')" id="tab-pk" class="px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] flex items-center gap-1.5 relative">
+                            <i class="fa-solid fa-music text-fuchsia-300"></i><span>節奏 PK</span>
                         </button>
                         <button type="button" onclick="switchTab('coming-soon')" id="tab-coming-soon" class="px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] flex items-center gap-1.5">
                             <i class="fa-solid fa-person-digging text-amber-400"></i>
@@ -1486,6 +1514,46 @@
                             <p class="text-[10px] text-slate-500 mt-3">預約資料只寫入一次；若伺服器拒絕寫入，獎勵不會發放。</p>
                         </div>
                         <p class="text-amber-200 font-bold" id="update-reserve-thanks"></p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 分頁 7：即時節奏 PK -->
+            <div id="view-pk" class="hidden space-y-5">
+                <section class="pk-hero rounded-2xl p-5 sm:p-7 border border-fuchsia-400/50 relative overflow-hidden">
+                    <div class="relative z-10 max-w-4xl mx-auto space-y-4">
+                        <div class="text-center">
+                            <div class="text-[10px] tracking-[.35em] text-fuchsia-200 font-black">LEVEL-0 RHYTHM ARENA</div>
+                            <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">節奏 PK 競技場</h2>
+                            <p class="text-sm text-fuchsia-100/80 mt-2">匹配另一位玩家，跟上逐漸加快的節奏。點擊音符，為自己恢復生命並對對手造成傷害。</p>
+                        </div>
+                        <div id="pk-lobby" class="rounded-2xl bg-black/45 border border-fuchsia-300/30 p-4 sm:p-5 text-center space-y-3">
+                            <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+                                <div class="rounded-xl bg-slate-950/70 border border-cyan-400/30 p-3"><div class="text-[10px] text-cyan-200">你的生命</div><div class="text-2xl font-black text-white">1000 HP</div></div>
+                                <div class="rounded-xl bg-slate-950/70 border border-rose-400/30 p-3"><div class="text-[10px] text-rose-200">每次成功擊中</div><div class="text-2xl font-black text-white">+20 / -20</div></div>
+                            </div>
+                            <div id="pk-status" class="text-sm text-fuchsia-100">等待你開始匹配</div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <button id="pk-match-btn" type="button" onclick="pkStartMatch()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white font-black shadow-[0_0_25px_rgba(217,70,239,.45)] active:scale-95"><i class="fa-solid fa-magnifying-glass mr-2"></i>開始匹配</button>
+                                <button id="pk-cancel-btn" type="button" onclick="pkCancelMatch()" class="hidden px-6 py-3 rounded-xl bg-slate-800 border border-slate-500 text-white font-bold">取消匹配</button>
+                            </div>
+                            <p class="text-[10px] text-slate-400">需要兩位玩家同時在線並成功連線。若 Firebase 權限不允許 PK 路徑，會顯示錯誤提示。</p>
+                        </div>
+                        <div id="pk-arena" class="hidden rounded-2xl bg-[#090817]/95 border border-fuchsia-300/40 p-3 sm:p-5 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="rounded-xl bg-cyan-950/50 border border-cyan-400/40 p-3"><div id="pk-you-name" class="text-xs text-cyan-200 font-bold">你</div><div class="text-xl font-black text-white"><span id="pk-you-hp">1000</span> HP</div><div class="h-2 bg-black/70 rounded-full mt-2 overflow-hidden"><div id="pk-you-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300" style="width:100%"></div></div></div>
+                                <div class="rounded-xl bg-rose-950/50 border border-rose-400/40 p-3"><div id="pk-opp-name" class="text-xs text-rose-200 font-bold">對手</div><div class="text-xl font-black text-white"><span id="pk-opp-hp">1000</span> HP</div><div class="h-2 bg-black/70 rounded-full mt-2 overflow-hidden"><div id="pk-opp-bar" class="h-full bg-gradient-to-r from-rose-600 to-orange-300" style="width:100%"></div></div></div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-fuchsia-100"><span id="pk-tempo">節奏：準備中</span><span>命中：<b id="pk-hit-count">0</b></span></div>
+                            <div id="pk-note-field" class="pk-note-field" aria-label="節奏音符區">
+                                <div class="pk-hit-line"></div>
+                                <div class="pk-lanes"><div></div><div></div><div></div><div></div></div>
+                                <div class="pk-lane-labels"><span>A</span><span>S</span><span>D</span><span>F</span></div>
+                            </div>
+                            <div class="text-center text-xs text-fuchsia-100/80">點擊落下的音符；也可以使用 A、S、D、F 鍵。每次命中：自己 +20 HP、對手 -20 HP。</div>
+                            <div id="pk-result" class="hidden text-center rounded-xl p-3 font-black text-lg"></div>
+                            <div class="text-center"><button type="button" onclick="pkLeaveMatch()" class="px-5 py-2 rounded-lg bg-slate-800 border border-slate-500 text-slate-200 text-xs font-bold">離開對戰</button></div>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -2410,7 +2478,7 @@
                 </span>` : '';
             const customOverlay = customFrame?.image ? `<img class="custom-frame-overlay" src="${customFrame.image}" alt="自製頭像框">` : '';
             const adminFrameMarks = {disco:'✦',vipframe:'♛',blueflame:'🔥',voidcore:'VOID',plasmastorm:'PULSE',galaxy:'✧',glitch:'ERR',toxic:'BIO',thunder:'VOLT',frostcrown:'❄',solareclipse:'SOL',ancientrune:'ᚱ',chronos:'◷',shadowcore:'AI',divineheaven:'✧'};
-            const divineOverlay = frameId === 'divineheaven' ? `<span class="af-divineheaven-overlay" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation"><defs><linearGradient id="dhFeather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef4"/><stop offset=".48" stop-color="#fff0c9"/><stop offset="1" stop-color="#c98b32"/></linearGradient><linearGradient id="dhGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8d8"/><stop offset=".45" stop-color="#e8b64e"/><stop offset="1" stop-color="#8c5418"/></linearGradient><radialGradient id="dhGem"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff2b6"/><stop offset=".72" stop-color="#d99a35"/><stop offset="1" stop-color="#8c4c13"/></radialGradient><filter id="dhGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="dh-halo" cx="100" cy="100" r="88"/><ellipse class="dh-halo alt" cx="100" cy="100" rx="96" ry="72"/><g class="dh-wing upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing right upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing right mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><g class="dh-wing right low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><path class="dh-flame" d="M17 100 Q5 83 17 68 M183 100 Q195 83 183 68 M40 160 Q28 174 42 185 M160 160 Q172 174 158 185"/><g class="dh-crown"><path class="dh-gold" d="M78 43 L83 25 L94 37 L100 17 L107 37 L119 25 L123 45 L116 52 L84 52Z"/><path class="dh-core" d="M100 28 L106 38 L100 46 L94 38Z"/></g><path class="dh-gold" d="M72 151 Q100 166 128 151 L121 163 Q100 173 79 163Z"/><path class="dh-core" d="M100 151 L109 160 L100 171 L91 160Z"/><circle class="dh-spark s1" cx="21" cy="57" r="2.4"/><circle class="dh-spark s2" cx="178" cy="58" r="2.2"/><circle class="dh-spark s3" cx="100" cy="9" r="2.6"/><circle class="dh-spark s2" cx="29" cy="151" r="1.8"/><circle class="dh-spark s1" cx="171" cy="149" r="1.8"/></svg></span>` : '';
+            const divineOverlay = frameId === 'divineheaven' ? `<span class="af-divineheaven-overlay" aria-hidden="true"><svg viewBox="0 0 200 200" role="presentation"><defs><linearGradient id="dhFeather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef4"/><stop offset=".48" stop-color="#fff0c9"/><stop offset="1" stop-color="#c98b32"/></linearGradient><linearGradient id="dhGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8d8"/><stop offset=".45" stop-color="#e8b64e"/><stop offset="1" stop-color="#8c5418"/></linearGradient><radialGradient id="dhGem"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff2b6"/><stop offset=".72" stop-color="#d99a35"/><stop offset="1" stop-color="#8c4c13"/></radialGradient><filter id="dhGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle class="dh-halo" cx="100" cy="100" r="88"/><ellipse class="dh-halo alt" cx="100" cy="100" rx="96" ry="72"/><circle class="dh-halo h3" cx="100" cy="100" r="78"/><ellipse class="dh-halo h4" cx="100" cy="100" rx="69" ry="97"/><g class="dh-pillars"><path class="dh-pillar" d="M100 4V24 M42 13L52 34 M158 13L148 34 M13 100H30 M187 100H170"/></g><g class="dh-rune"><text x="100" y="17" text-anchor="middle">✧ ᚱ ✧ ᚷ ✧</text></g><path class="dh-lightning" d="M20 58L31 70L25 78L42 91 M180 58L169 70L175 78L158 91 M35 145L47 136L42 125 M165 145L153 136L158 125"/><circle class="dh-extra-spark" cx="48" cy="40" r="1.8"/><circle class="dh-extra-spark" cx="152" cy="40" r="1.8"/><circle class="dh-extra-spark" cx="18" cy="126" r="1.5"/><circle class="dh-extra-spark" cx="182" cy="126" r="1.5"/><g class="dh-wing upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing right upper"><path class="dh-feather" d="M87 91 C61 79 40 55 17 20 C48 28 72 48 91 79Z"/><path class="dh-feather" d="M84 94 C53 89 28 70 5 43 C38 43 67 58 91 83Z"/><path class="dh-feather" d="M80 96 C48 100 21 89 1 69 C34 61 65 70 91 87Z"/></g><g class="dh-wing mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing right mid"><path class="dh-feather" d="M88 100 C56 94 30 100 8 116 C40 126 69 119 94 108Z"/><path class="dh-feather" d="M89 104 C60 106 36 121 18 143 C49 143 76 130 96 113Z"/><path class="dh-feather" d="M91 107 C68 120 54 139 45 163 C70 150 87 132 99 115Z"/></g><g class="dh-wing low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><g class="dh-wing right low"><path class="dh-feather" d="M93 111 C69 127 58 149 58 178 C80 160 94 138 101 117Z"/><path class="dh-feather" d="M94 112 C79 139 78 160 88 188 C101 164 105 139 102 117Z"/></g><path class="dh-flame" d="M17 100 Q5 83 17 68 M183 100 Q195 83 183 68 M40 160 Q28 174 42 185 M160 160 Q172 174 158 185"/><g class="dh-crown"><path class="dh-gold" d="M78 43 L83 25 L94 37 L100 17 L107 37 L119 25 L123 45 L116 52 L84 52Z"/><path class="dh-core" d="M100 28 L106 38 L100 46 L94 38Z"/></g><path class="dh-gold" d="M72 151 Q100 166 128 151 L121 163 Q100 173 79 163Z"/><path class="dh-core" d="M100 151 L109 160 L100 171 L91 160Z"/><circle class="dh-spark s1" cx="21" cy="57" r="2.4"/><circle class="dh-spark s2" cx="178" cy="58" r="2.2"/><circle class="dh-spark s3" cx="100" cy="9" r="2.6"/><circle class="dh-spark s2" cx="29" cy="151" r="1.8"/><circle class="dh-spark s1" cx="171" cy="149" r="1.8"/></svg></span>` : '';
             const specialOverlay = divineOverlay || (frameId === 'shadowcore' ? `<span class="af-shadowcore-overlay" aria-hidden="true"></span>` : (adminAnimatedFrameIds.includes(frameId) ? `<span class="special-frame-overlay admin-special-frame-overlay af-${frameId}-overlay" aria-hidden="true"><span class="admin-frame-mark af-mark">${adminFrameMarks[frameId] || '★'}</span><i class="af-detail af-detail-a"></i><i class="af-detail af-detail-b"></i><i class="af-detail af-detail-c"></i></span>` : ''));
             const overlays = isCyber ? `
                 <span class="cyber-binary-tag cyber-bit-tl">1</span>
@@ -3917,7 +3985,7 @@
         window.switchTab = function(tabName) {
             if (tabName !== 'chat' && window.state.chatFullscreen) window.setChatFullscreen(false);
             window.state.activeTab = tabName;
-            ['calculator', 'market', 'chat', 'dm', 'coming-soon', 'update-reserve'].forEach(t => {
+            ['calculator', 'market', 'chat', 'dm', 'pk', 'coming-soon', 'update-reserve'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
                 if (!view || !btn) return;
@@ -6006,88 +6074,146 @@
         });
 
 
-        // ===== 黑影 AI：獨立資料路徑，不修改原聊天、私訊或玩家資料 =====
-        const shadowRoot = ref(db, 'shadowAI');
-        const shadowKnowledgeRef = ref(db, 'shadowAI/knowledge');
-        const shadowRewardRef = ref(db, `shadowAI/rewards/${window.currentUserUid}`);
-        const shadowConversationRef = ref(db, `shadowAI/conversations/${window.currentUserUid}`);
-        const shadowUnknownRef = ref(db, 'shadowAI/unknownQuestions');
-        let shadowSharedKnowledge = {};
-        let shadowKnowledgeReady = false;
+        // ===== 黑影 AI 2.0：全服共用知識，不保存個人聊天記憶 =====
+        // 注意：此版本提供對話介面、內建知識檢索與自動知識整理；真正的通用生成式模型仍需另行架設模型主機。
+        const shadowKnowledgeRoot = ref(db, 'shadowAI/knowledge');
+        const shadowUnknownRoot = ref(db, 'shadowAI/unknownQuestions');
+        const SHADOW_MAX_BYTES = 100 * 1024 * 1024; // 100 MB 邏輯上限
         const shadowBuiltins = [
-            {id:'builtin-meg',question:'MEG 是什麼？',answer:'在這份遊戲資料中，MEG 就是巡邏／警察的稱呼，不另外拆成不同組織。',aliases:['meg','巡邏','警察','巡邏隊','meg是什麼']},
-            {id:'builtin-weapon-durability',question:'武器耐久是多少？',answer:'依照目前提供的遊戲規則，武器耐久為 100 點。',aliases:['武士刀耐久','刀耐久','武器耐久','耐久多少','耐久值']},
-            {id:'builtin-attributes',question:'力量、敏捷、防禦最高幾級？',answer:'力量、敏捷、防禦的最高等級都是 20 級。',aliases:['力量上限','敏捷上限','防禦上限','屬性最高等級','屬性上限']},
-            {id:'builtin-rarity',question:'物品稀有度有哪些？',answer:'由低至高依序是：普通、藍、深藍、紫、小紅、大紅、金槍、獨家。',aliases:['稀有度','品質順序','物品等級','裝備稀有度']},
-            {id:'builtin-basic',question:'什麼是 NPC？',answer:'NPC 是非玩家角色，通常由遊戲控制，可能提供交易、任務或其他互動。',aliases:['npc意思','非玩家角色','遊戲角色']},
-            {id:'builtin-pvp',question:'PVP 是什麼？',answer:'PVP 指玩家對玩家的互動或戰鬥。',aliases:['玩家對玩家','pvp意思']},
-            {id:'builtin-pve',question:'PVE 是什麼？',answer:'PVE 指玩家面對遊戲環境、怪物或系統挑戰。',aliases:['玩家對環境','pve意思']}
+            {id:'builtin-meg',category:'rules',question:'MEG 是什麼？',answer:'在這份遊戲資料中，MEG 就是巡邏／警察的稱呼，不另外拆成不同組織。',aliases:['meg','巡邏','警察','巡邏隊']},
+            {id:'builtin-weapon-durability',category:'items',question:'武器耐久是多少？',answer:'依照目前提供的遊戲規則，武器耐久為 100 點。',aliases:['武士刀耐久','刀耐久','武器耐久','耐久多少']},
+            {id:'builtin-attributes',category:'rules',question:'力量、敏捷、防禦最高幾級？',answer:'力量、敏捷、防禦的最高等級都是 20 級。',aliases:['力量上限','敏捷上限','防禦上限','屬性最高等級']},
+            {id:'builtin-rarity',category:'items',question:'物品稀有度有哪些？',answer:'由低至高依序是：普通、藍、深藍、紫、小紅、大紅、金槍、獨家。',aliases:['稀有度','品質順序','物品等級','裝備稀有度']},
+            {id:'builtin-basic',category:'rules',question:'什麼是 NPC？',answer:'NPC 是非玩家角色，通常由遊戲控制，可能提供交易、任務或其他互動。',aliases:['npc意思','非玩家角色']},
+            {id:'builtin-pvp',category:'rules',question:'PVP 是什麼？',answer:'PVP 指玩家對玩家的互動或競技。',aliases:['玩家對玩家','pvp意思']},
+            {id:'builtin-pve',category:'rules',question:'PVE 是什麼？',answer:'PVE 指玩家面對遊戲環境、怪物或系統挑戰。',aliases:['玩家對環境','pve意思']}
         ];
-        const shadowAliases = {'買':'購買','賣':'出售','怎麼拿':'如何取得','去哪拿':'如何取得','在哪':'位置','多少':'價格或數量','耐久':'耐久度','防禦':'防禦力','敏捷':'敏捷度'};
+        let shadowPendingQuestion = null; // 僅存在目前頁面記憶體，不寫入玩家個人資料
         const shadowNormalize = value => String(value||'').toLowerCase().replace(/[？?！!，,。．.、\s]/g,'').replace(/怎麼拿|去哪拿/g,'如何取得').replace(/買/g,'購買').replace(/賣/g,'出售');
-        const shadowHash = value => { let h=2166136261; for (const c of value) { h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return (h>>>0).toString(36); };
-        const shadowEscape = value => String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        function shadowTerms(value){
-            const n=shadowNormalize(value);const terms=new Set();
-            for(let i=0;i<n.length;i++){terms.add(n.slice(i,i+1));if(i+1<n.length)terms.add(n.slice(i,i+2));}
-            return terms;
+        const shadowHash = value => {let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
+        function shadowCategory(q){
+            const x=String(q||'');
+            if(/怪物|實體|entity|追逐|敵人|生物/i.test(x))return 'monsters';
+            if(/地圖|關卡|level|區域|位置|入口|出口|洞穴/i.test(x))return 'maps';
+            if(/道具|物品|武器|裝備|耐久|價格|稀有度|物資/i.test(x))return 'items';
+            if(/力量|敏捷|防禦|規則|等級|MEG|NPC|PVP|PVE|系統|玩法/i.test(x))return 'rules';
+            return 'rules';
         }
-        function shadowSimilarity(a,b){
-            if(!a||!b)return 0;if(a===b)return 1;
-            if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)*.92;
-            const A=shadowTerms(a),B=shadowTerms(b);let common=0;for(const t of A)if(B.has(t))common++;
-            return (2*common)/(A.size+B.size);
+        function shadowIsGameRelated(q){return /後室|backroom|level|關卡|地圖|怪物|實體|道具|物品|武器|裝備|耐久|力量|敏捷|防禦|MEG|NPC|PVP|PVE|遊戲|生存|交易|物資|箱子|寶箱|頭像框/i.test(String(q||''));}
+        function shadowIsGreeting(q){return /^(哈囉|哈喽|你好|嗨|hi|hello|hey|早安|午安|晚安|在嗎|你在嗎)[！!。.]?$/i.test(String(q||'').trim());}
+        function shadowSimilarity(a,b){a=shadowNormalize(a);b=shadowNormalize(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)*.94;let A=new Set(a),B=new Set(b),n=0;for(const c of A)if(B.has(c))n++;return 2*n/(A.size+B.size);}
+        function shadowMatch(question, entries){let best=null,score=0;for(const item of [...shadowBuiltins,...entries]){if(!item?.answer)continue;const terms=[item.question,...(item.aliases||[]),...(item.keywords||[])];for(const term of terms){const v=shadowSimilarity(question,term);if(v>score){score=v;best=item;}}}return score>=.48?best:null;}
+        async function shadowLoadCategory(category){
+            try{const snap=await get(query(ref(db,`shadowAI/knowledge/${category}`),limitToLast(200)));const raw=snap.val()||{};return Object.entries(raw).map(([id,v])=>({id,...v}));}
+            catch(e){console.warn('Shadow knowledge read failed',e);return [];}
         }
-        function shadowMatch(question) {
-            const q=shadowNormalize(question);let best=null,score=0;
-            const entries=[...shadowBuiltins,...Object.entries(shadowSharedKnowledge).map(([id,v])=>({id,...v}))];
-            for(const item of entries){
-                if(!item||!item.answer||!item.question)continue;
-                const candidates=[item.question,...(Array.isArray(item.aliases)?item.aliases:[]),...(Array.isArray(item.keywords)?item.keywords:[])];
-                let itemScore=0;for(const c of candidates)itemScore=Math.max(itemScore,shadowSimilarity(q,shadowNormalize(c)));
-                if(itemScore>score){score=itemScore;best=item;}
-            }
-            return score>=.43?best:null;
+        async function shadowRecordUnknown(q){
+            const key=shadowHash(shadowNormalize(q));
+            await runTransaction(ref(db,`shadowAI/unknownQuestions/${key}`),current=>({question:q,normalized:shadowNormalize(q),count:(current?.count||0)+1,firstAskedAt:current?.firstAskedAt||Date.now(),lastAskedAt:Date.now()}));
+        }
+        async function shadowSaveKnowledge(question,answer){
+            const category=shadowCategory(question);
+            const key=shadowHash(shadowNormalize(question));
+            const entry={question:String(question).slice(0,180),answer:String(answer).slice(0,1200),category,source:'natural-conversation',contributorUid:window.currentUserUid||'unknown',createdAt:Date.now(),updatedAt:Date.now(),confirmations:1,status:'community-knowledge'};
+            const node=ref(db,`shadowAI/knowledge/${category}/${key}`);
+            const estimate=new Blob([JSON.stringify(entry)]).size+64;
+            let reserved=false;
+            const usageRef=ref(db,'shadowAI/meta/usageBytes');
+            const reserve=await runTransaction(usageRef,current=>{const n=Number(current)||0;if(n+estimate>SHADOW_MAX_BYTES)return;return n+estimate;});
+            if(!reserve.committed)throw new Error('SHADOW_MEMORY_FULL');
+            reserved=true;
+            try{
+                const saved=await runTransaction(node,current=>{
+                    if(!current)return entry;
+                    const same=shadowNormalize(current.answer)===shadowNormalize(answer);
+                    if(same)return {...current,confirmations:(current.confirmations||1)+1,updatedAt:Date.now()};
+                    return {...current,alternativeAnswers:{...(current.alternativeAnswers||{}),[shadowHash(answer)]:{answer:String(answer).slice(0,1200),contributorUid:window.currentUserUid||'unknown',createdAt:Date.now()}},updatedAt:Date.now()};
+                });
+                if(saved.committed && saved.snapshot.exists() && saved.snapshot.val()?.createdAt===entry.createdAt){
+                    // 新知識才計入容量；重複答案不會重複增加記憶體。
+                } else if(reserved){await runTransaction(usageRef,n=>Math.max(0,(Number(n)||0)-estimate));}
+                return saved.committed;
+            }catch(e){if(reserved)await runTransaction(usageRef,n=>Math.max(0,(Number(n)||0)-estimate)).catch(()=>{});throw e;}
         }
         function shadowEnsurePanel(){
             if(document.getElementById('shadow-ai-launch'))return;
-            const style=document.createElement('style'); style.textContent=`#shadow-ai-launch{position:fixed;right:16px;bottom:86px;z-index:90;background:linear-gradient(135deg,#21113d,#090b19);border:1px solid #a78bfa;color:#f5eaff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 0 18px #7c3aed88;cursor:pointer}#shadow-ai-panel{position:fixed;z-index:120;right:12px;bottom:145px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,650px);display:none;background:linear-gradient(160deg,#171126,#080b16 65%);border:1px solid #8b5cf6;border-radius:18px;box-shadow:0 0 35px #6d28d988;color:#eee7ff;overflow:hidden;font-family:'Noto Sans TC',sans-serif}#shadow-ai-panel.open{display:flex;flex-direction:column}#shadow-ai-log{padding:12px;overflow:auto;min-height:170px;max-height:38vh;display:flex;flex-direction:column;gap:9px}.shadow-msg{padding:9px 11px;border-radius:12px;background:#251b3a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.shadow-msg.user{align-self:flex-end;background:#31245a}.shadow-ai-input{width:100%;background:#0c1020;border:1px solid #514078;border-radius:9px;padding:10px;color:white;font-size:13px}.shadow-ai-action{background:#6d28d9;color:white;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}.shadow-ai-secondary{background:#20263b;color:#ddd6fe;border:1px solid #514078;border-radius:9px;padding:8px 10px;font-size:12px}#shadow-ai-panel textarea{resize:vertical}`; document.head.appendChild(style);
-            const launch=document.createElement('button'); launch.id='shadow-ai-launch'; launch.textContent='◈ 黑影 AI'; launch.onclick=()=>document.getElementById('shadow-ai-panel').classList.toggle('open');
-            const panel=document.createElement('section'); panel.id='shadow-ai-panel'; panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">LEVEL-0 知識終端</div></div><button id="shadow-ai-close" class="shadow-ai-secondary">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。直接詢問遊戲問題；若我沒有可靠答案，會記錄問題。你也可以直接提供新知識。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="輸入你想問黑影的問題…"></textarea><div style="display:flex;gap:8px"><button id="shadow-ai-ask" class="shadow-ai-action" style="flex:1">送出問題</button><button id="shadow-ai-learn-toggle" class="shadow-ai-secondary">提供新知識</button></div><div id="shadow-ai-learn" style="display:none;gap:7px"><input id="shadow-ai-new-q" class="shadow-ai-input" placeholder="新問題／詞語"><textarea id="shadow-ai-new-a" rows="2" class="shadow-ai-input" placeholder="正確答案或資料"></textarea><button id="shadow-ai-learn-submit" class="shadow-ai-action">直接納入共享知識庫</button><div style="font-size:10px;color:#b8a9d3">提交後所有玩家都能查詢；請勿輸入個人資料或密碼。</div></div></div>`;
-            document.body.append(launch,panel);
-            panel.querySelector('#shadow-ai-close').onclick=()=>panel.classList.remove('open');
-            panel.querySelector('#shadow-ai-learn-toggle').onclick=()=>{const x=panel.querySelector('#shadow-ai-learn');x.style.display=x.style.display==='grid'?'none':'grid';};
-            panel.querySelector('#shadow-ai-ask').onclick=shadowAsk;
-            panel.querySelector('#shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});
-            panel.querySelector('#shadow-ai-learn-submit').onclick=shadowSubmitKnowledge;
+            const style=document.createElement('style');style.textContent=`#shadow-ai-launch{position:fixed;right:16px;bottom:86px;z-index:90;background:linear-gradient(135deg,#21113d,#090b19);border:1px solid #c4a3ff;color:#f5eaff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 0 18px #7c3aed88;cursor:pointer}#shadow-ai-panel{position:fixed;z-index:120;right:12px;bottom:145px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,650px);display:none;background:linear-gradient(160deg,#171126,#080b16 65%);border:1px solid #a78bfa;border-radius:18px;box-shadow:0 0 35px #6d28d988;color:#eee7ff;overflow:hidden;font-family:'Noto Sans TC',sans-serif}#shadow-ai-panel.open{display:flex;flex-direction:column}#shadow-ai-log{padding:12px;overflow:auto;min-height:170px;max-height:38vh;display:flex;flex-direction:column;gap:9px}.shadow-msg{padding:9px 11px;border-radius:12px;background:#251b3a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.shadow-msg.user{align-self:flex-end;background:#31245a}.shadow-ai-input{width:100%;background:#0c1020;border:1px solid #514078;border-radius:9px;padding:10px;color:white;font-size:13px}.shadow-ai-action{background:#6d28d9;color:white;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}`;document.head.appendChild(style);
+            const launch=document.createElement('button');launch.id='shadow-ai-launch';launch.textContent='◈ 黑影 AI';launch.onclick=()=>document.getElementById('shadow-ai-panel').classList.toggle('open');
+            const panel=document.createElement('section');panel.id='shadow-ai-panel';panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">全服共享知識核心 · 100 MB</div></div><button id="shadow-ai-close" class="shadow-ai-action">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。你好，我是黑影。你可以直接聊天或詢問後室遊戲資料。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="直接跟黑影說話…"></textarea><button id="shadow-ai-ask" class="shadow-ai-action">傳送</button><div style="font-size:10px;color:#b8a9d3">日常聊天不保存；只整理有價值的遊戲知識。所有玩家共用同一套知識，不建立個人記憶。</div></div>`;
+            document.body.append(launch,panel);panel.querySelector('#shadow-ai-close').onclick=()=>panel.classList.remove('open');panel.querySelector('#shadow-ai-ask').onclick=shadowAsk;panel.querySelector('#shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});
         }
-        function shadowAppend(text,isUser=false){const log=document.getElementById('shadow-ai-log');if(!log)return;const div=document.createElement('div');div.className='shadow-msg'+(isUser?' user':'');div.textContent=text;log.appendChild(div);log.scrollTop=log.scrollHeight;}
+        function shadowAppend(message,isUser=false){const log=document.getElementById('shadow-ai-log');if(!log)return;const div=document.createElement('div');div.className='shadow-msg'+(isUser?' user':'');div.textContent=message;log.appendChild(div);log.scrollTop=log.scrollHeight;}
         async function shadowAsk(){
             const input=document.getElementById('shadow-ai-question');const q=input?.value.trim();if(!q)return;input.value='';shadowAppend(q,true);
-            const found=shadowMatch(q);let answer='';
-            if(found){answer=found.answer||'我找到相關資料，但這筆資料尚未填寫完整答案。';}
-            else{
-                answer='這個問題目前沒有足夠的已確認資料。我已嘗試比對現有知識，但不會把猜測說成官方規則。問題已幫你記錄；如果你知道答案，可以按「提供新知識」直接補充。';
-                try{const key=shadowHash(shadowNormalize(q));const node=ref(db,`shadowAI/unknownQuestions/${key}`);await runTransaction(node,current=>({question:q,normalized:shadowNormalize(q),count:(current?.count||0)+1,lastAskedAt:Date.now(),firstAskedAt:current?.firstAskedAt||Date.now(),lastAskedBy:window.currentUserUid||'unknown'}));}catch(e){console.warn('shadow unknown question write failed',e);answer+='（目前資料庫拒絕記錄，請檢查 shadowAI 路徑的 Firebase Rules。）';}
+            if(shadowIsGreeting(q)){shadowAppend('你好，流浪者。我在。今天想了解哪一項後室資料？');return;}
+            if(/謝謝|感謝|thx|thanks/i.test(q)){shadowAppend('不用客氣。還有其他遊戲問題，直接問我。');return;}
+            if(shadowPendingQuestion && !q.includes('?')&&!q.includes('？')&&q.length>=5&&shadowIsGameRelated(shadowPendingQuestion)){
+                const pending=shadowPendingQuestion;shadowPendingQuestion=null;
+                if(shadowIsGameRelated(q)){
+                    try{await shadowSaveKnowledge(pending,q);shadowAppend('收到。我已把這項遊戲資料整理進全服共享知識庫，其他玩家也能查詢。');}
+                    catch(e){shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'共享知識庫已達 100 MB 上限，這次先不新增資料。管理員整理容量後才能繼續學習。':'我收到你的補充，但目前 Firebase 不允許保存。請檢查 shadowAI 路徑的資料庫規則。');}
+                    return;
+                }
             }
-            shadowAppend(answer);
-            try{await push(shadowConversationRef,{question:q,answer,createdAt:Date.now(),matchedKnowledgeId:found?.id||null});}catch(e){console.warn('shadow conversation save failed',e);}
-            await shadowGrantReward();
+            if(!shadowIsGameRelated(q)){
+                shadowAppend('我主要負責《後室：生存》的遊戲資料。日常聊天我也能簡單回應，但不會把這些內容保存成記憶。你想聊哪個遊戲內容？');return;
+            }
+            const category=shadowCategory(q);const entries=await shadowLoadCategory(category);const found=shadowMatch(q,entries);
+            if(found){shadowAppend(found.answer);return;}
+            try{await shadowRecordUnknown(q);}catch(e){console.warn('unknown question record failed',e);}
+            shadowPendingQuestion=q;
+            shadowAppend('這個遊戲問題我目前沒有找到可靠答案，所以不會亂猜。我已記下這個未解問題；如果你知道答案，直接在下一則訊息回覆我，我會判斷是否值得加入全服知識庫。');
         }
-        async function shadowSubmitKnowledge(){
-            const q=document.getElementById('shadow-ai-new-q')?.value.trim();const a=document.getElementById('shadow-ai-new-a')?.value.trim();if(!q||!a){shadowAppend('請填寫問題與答案。');return;}if(q.length>180||a.length>1200){shadowAppend('問題最多 180 字，答案最多 1,200 字，請縮短後再提交。');return;}
-            try{const newRef=push(shadowKnowledgeRef);await set(newRef,{question:q,answer:a,aliases:[],keywords:[],contributorUid:window.currentUserUid||'unknown',contributorName:window.state?.userNickname||'玩家',createdAt:Date.now(),source:'player-submission'});shadowSharedKnowledge[newRef.key]={question:q,answer:a,contributorUid:window.currentUserUid,createdAt:Date.now()};shadowAppend('已直接納入共享知識庫。其他玩家在資料同步後即可查到這筆資料。');document.getElementById('shadow-ai-new-q').value='';document.getElementById('shadow-ai-new-a').value='';document.getElementById('shadow-ai-learn').style.display='none';await shadowGrantReward();}
-            catch(e){console.error(e);shadowAppend('加入失敗：Firebase 尚未允許 shadowAI/knowledge 寫入。原有資料沒有被更動。');}
-        }
-        async function shadowGrantReward(){
-            if(window.shadowAIRewardOwned)return;
-            try{await set(shadowRewardRef,{owned:true,frameId:'shadowcore',grantedAt:Date.now(),reason:'first-shadow-ai-use'});window.shadowAIRewardOwned=true;window.state.ownedAvatarFrames=Array.isArray(window.state.ownedAvatarFrames)?window.state.ownedAvatarFrames:[];if(!window.state.ownedAvatarFrames.includes('shadowcore'))window.state.ownedAvatarFrames.push('shadowcore');window.state.equippedAvatarFrame='shadowcore';saveLocalPlayerItems?.();window.renderChatMessages?.();window.showToast?.('已獲得黑影專屬頭像框：黑影・資料核心！','success');shadowAppend('已解鎖專屬頭像框「黑影・資料核心」，並自動裝備。');}
-            catch(e){console.warn('shadow reward write failed',e);shadowAppend('已完成黑影互動，但獎勵同步失敗；請稍後再試。');}
-        }
-        onValue(shadowKnowledgeRef,snap=>{shadowSharedKnowledge=snap.val()||{};shadowKnowledgeReady=true;});
-        onValue(shadowRewardRef,snap=>{if(snap.exists()&&snap.val()?.owned){window.shadowAIRewardOwned=true;window.state.ownedAvatarFrames=Array.isArray(window.state.ownedAvatarFrames)?window.state.ownedAvatarFrames:[];if(!window.state.ownedAvatarFrames.includes('shadowcore'))window.state.ownedAvatarFrames.push('shadowcore');saveLocalPlayerItems?.();window.renderChatMessages?.();renderAvatarFrameShopItems?.();}});
         shadowEnsurePanel();
-        // 基本用語先以內建知識提供；玩家新增內容才寫入共享 Firebase 知識庫。
+        // 本功能不寫入任何玩家聊天紀錄或個人 AI 記憶；只保存全服遊戲知識與未解問題。
+
+        // ===== 節奏 PK：Firebase 即時匹配與共享生命值 =====
+        let pkQueueUnsub=null,pkMatchUnsub=null,pkCurrentMatchId=null,pkSpawnTimer=null,pkNotes=[],pkBeat=0,pkStartedAt=0,pkHits=0,pkAudio=null,pkFinished=false;
+        const pkQueueRoot=ref(db,'pkQueue');
+        function pkStatus(text){const el=document.getElementById('pk-status');if(el)el.textContent=text;}
+        function pkUid(){return window.currentUserUid||window.state?.uid||null;}
+        function pkPlayerName(){return String(window.state?.userNickname||window.state?.nickname||'流浪者').slice(0,24);}
+        function pkAudioHit(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;pkAudio=pkAudio||new C();if(pkAudio.state==='suspended')pkAudio.resume();const t=pkAudio.currentTime;[880,1320].forEach((f,i)=>{const o=pkAudio.createOscillator(),g=pkAudio.createGain();o.type=i?'triangle':'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(pkAudio.destination);o.start(t);o.stop(t+.17);});}catch(e){}}
+        function pkStopSpawner(){if(pkSpawnTimer){clearTimeout(pkSpawnTimer);pkSpawnTimer=null;}const field=document.getElementById('pk-note-field');if(field)field.querySelectorAll('.pk-note').forEach(n=>n.remove());pkNotes=[];}
+        function pkSetBars(data){const uid=pkUid(),one=uid===data.player1Uid;const mine=one?data.hp1:data.hp2,opp=one?data.hp2:data.hp1;const myName=one?data.player1Name:data.player2Name,oppName=one?data.player2Name:data.player1Name;const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v);};put('pk-you-name',myName||'你');put('pk-opp-name',oppName||'對手');put('pk-you-hp',mine);put('pk-opp-hp',opp);const a=document.getElementById('pk-you-bar'),b=document.getElementById('pk-opp-bar');if(a)a.style.width=Math.max(0,mine/10)+'%';if(b)b.style.width=Math.max(0,opp/10)+'%';put('pk-hit-count',pkHits);if(data.status==='finished'){pkFinished=true;pkStopSpawner();const r=document.getElementById('pk-result');if(r){r.classList.remove('hidden');r.textContent=data.winnerUid===uid?'勝利！你贏得了這場節奏 PK。':'對手獲勝，下一場再挑戰！';r.className='text-center rounded-xl p-3 font-black text-lg '+(data.winnerUid===uid?'text-emerald-300 bg-emerald-950/70':'text-rose-300 bg-rose-950/70');}const tempo=document.getElementById('pk-tempo');if(tempo)tempo.textContent='對戰結束';}}
+        async function pkCreateOrJoinMatch(entry){
+            const matchId=entry.matchId;const matchRef=ref(db,`pkMatches/${matchId}`);const initial={matchId,player1Uid:entry.player1Uid,player2Uid:entry.player2Uid,player1Name:entry.player1Name,player2Name:entry.player2Name,hp1:1000,hp2:1000,hits1:0,hits2:0,status:'active',createdAt:entry.createdAt||Date.now(),startAt:entry.startAt||Date.now()+3500};
+            const tx=await runTransaction(matchRef,current=>current||initial);if(!tx.committed)throw new Error('MATCH_CREATE_FAILED');
+            pkCurrentMatchId=matchId;document.getElementById('pk-lobby')?.classList.add('hidden');document.getElementById('pk-arena')?.classList.remove('hidden');
+            if(pkMatchUnsub)pkMatchUnsub();pkMatchUnsub=onValue(matchRef,snap=>{const data=snap.val();if(!data)return;pkSetBars(data);if(data.status==='active'&&!pkSpawnTimer&&!pkFinished)pkStartSpawner(data.startAt);});
+            pkStatus('已成功配對！');
+        }
+        window.pkStartMatch=async function(){
+            const uid=pkUid();if(!uid){pkStatus('請先登入玩家帳號，再開始匹配。');return;}
+            const matchBtn=document.getElementById('pk-match-btn'),cancelBtn=document.getElementById('pk-cancel-btn');if(matchBtn)matchBtn.disabled=true;if(cancelBtn)cancelBtn.classList.remove('hidden');pkStatus('正在尋找另一位玩家…');
+            try{
+                const myEntryRef=ref(db,`pkQueue/${uid}`);await onDisconnect(myEntryRef).remove();
+                const matchId='pk_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);const now=Date.now();let matchedEntry=null;
+                const tx=await runTransaction(pkQueueRoot,current=>{
+                    const q=current||{};for(const [id,v] of Object.entries(q)){if(v?.status==='waiting'&&now-(v.createdAt||0)>90000)delete q[id];}
+                    const opponent=Object.entries(q).find(([id,v])=>id!==uid&&v?.status==='waiting');
+                    if(opponent){const [oppUid,opp]=opponent;const p1=oppUid,p2=uid;const entry={status:'matched',matchId,player1Uid:p1,player2Uid:p2,player1Name:opp.playerName||'流浪者',player2Name:pkPlayerName(),createdAt:now,startAt:now+3500};q[oppUid]=entry;q[uid]=entry;}
+                    else q[uid]={status:'waiting',uid,playerName:pkPlayerName(),createdAt:now};
+                    return q;
+                });
+                if(!tx.committed)throw new Error('QUEUE_TRANSACTION_FAILED');
+                matchedEntry=tx.snapshot.child(uid).val();
+                if(matchedEntry?.status==='matched'){await pkCreateOrJoinMatch(matchedEntry);}
+                else{
+                    pkStatus('已進入匹配佇列，等待另一位玩家…');
+                    if(pkQueueUnsub)pkQueueUnsub();pkQueueUnsub=onValue(myEntryRef,async snap=>{const v=snap.val();if(v?.status==='matched'&&v.matchId&&!pkCurrentMatchId){try{await pkCreateOrJoinMatch(v);}catch(e){pkStatus('建立對戰失敗：'+e.message);}}});
+                }
+            }catch(e){console.error('PK matchmaking failed',e);pkStatus('匹配失敗：Firebase 權限或連線異常。請檢查 pkQueue、pkMatches 的資料庫規則。');if(matchBtn)matchBtn.disabled=false;if(cancelBtn)cancelBtn.classList.add('hidden');}
+        };
+        window.pkCancelMatch=async function(){const uid=pkUid();if(pkQueueUnsub){pkQueueUnsub();pkQueueUnsub=null;}if(uid)await remove(ref(db,`pkQueue/${uid}`)).catch(()=>{});const b=document.getElementById('pk-match-btn'),c=document.getElementById('pk-cancel-btn');if(b)b.disabled=false;if(c)c.classList.add('hidden');pkStatus('已取消匹配。');};
+        function pkStartSpawner(startAt){
+            pkStopSpawner();pkFinished=false;pkStartedAt=startAt;pkBeat=0;const field=document.getElementById('pk-note-field');if(!field)return;
+            const spawn=()=>{if(!pkCurrentMatchId||pkFinished)return;const now=Date.now();if(now<pkStartedAt){pkSpawnTimer=setTimeout(spawn,Math.min(250,pkStartedAt-now));return;}const elapsed=now-pkStartedAt;const interval=Math.max(380,1050-Math.floor(elapsed/10000)*75);const lane=(Math.imul(pkBeat+17,2654435761)>>>0)%4;pkBeat++;const note=document.createElement('button');note.type='button';note.className='pk-note';note.dataset.lane=String(lane);note.style.left=`calc(${lane*25+12.5}% - 17px)`;note.style.animationDuration=Math.max(1.05,1.8-elapsed/180000)+'s';note.textContent='✦';note.setAttribute('aria-label','點擊音符');note.onclick=()=>pkHitNote(note);field.appendChild(note);const speed=Math.max(1050,1800-elapsed/100);setTimeout(()=>{if(note.isConnected){note.remove();}},speed);const tempo=document.getElementById('pk-tempo');if(tempo)tempo.textContent='節奏：'+(interval<550?'極速':interval<750?'快速':interval<950?'加速':'正常');pkSpawnTimer=setTimeout(spawn,interval);};spawn();
+        }
+        async function pkHitNote(note){if(!note?.isConnected||pkFinished||!pkCurrentMatchId)return;note.remove();pkHits++;pkAudioHit();const uid=pkUid(),matchRef=ref(db,`pkMatches/${pkCurrentMatchId}`);try{const tx=await runTransaction(matchRef,current=>{if(!current||current.status!=='active')return;const one=uid===current.player1Uid;if(!one&&uid!==current.player2Uid)return;const own=one?'hp1':'hp2',other=one?'hp2':'hp1',hits=one?'hits1':'hits2';current[own]=Math.min(1000,(Number(current[own])||0)+20);current[other]=Math.max(0,(Number(current[other])||0)-20);current[hits]=(Number(current[hits])||0)+1;if(current[other]<=0){current.status='finished';current.winnerUid=uid;current.finishedAt=Date.now();}return current;});if(!tx.committed)throw new Error('本次音符未成功登記');}catch(e){console.warn('PK hit update failed',e);}}
+        window.pkLeaveMatch=async function(){pkStopSpawner();if(pkQueueUnsub){pkQueueUnsub();pkQueueUnsub=null;}if(pkMatchUnsub){pkMatchUnsub();pkMatchUnsub=null;}const id=pkCurrentMatchId;pkCurrentMatchId=null;const arena=document.getElementById('pk-arena'),lobby=document.getElementById('pk-lobby'),result=document.getElementById('pk-result');if(arena)arena.classList.add('hidden');if(lobby)lobby.classList.remove('hidden');if(result)result.classList.add('hidden');const b=document.getElementById('pk-match-btn');if(b)b.disabled=false;const c=document.getElementById('pk-cancel-btn');if(c)c.classList.add('hidden');const uid=pkUid();if(uid)await remove(ref(db,`pkQueue/${uid}`)).catch(()=>{});pkStatus(id?'已離開對戰。':'等待你開始匹配');};
+        document.addEventListener('keydown',e=>{if(!['a','s','d','f','A','S','D','F'].includes(e.key)||document.getElementById('view-pk')?.classList.contains('hidden'))return;const lane='asdf'.indexOf(e.key.toLowerCase());const field=document.getElementById('pk-note-field');const note=field?.querySelector(`.pk-note[data-lane="${lane}"]`);if(note)pkHitNote(note);});
+
     </script>
 </body>
                     </html>
