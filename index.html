@@ -650,23 +650,114 @@
         @media (prefers-reduced-motion:reduce) { .admin-special-frame-overlay:before,.admin-special-frame-overlay:after,.admin-frame-mark,.admin-frame-particle { animation:none !important; } }
 
 
-/* ===== 黑影 AI 測試版：獨立介面 ===== */
-#shadow-ai-launcher{position:fixed;right:16px;bottom:26px;z-index:70;border:1px solid #64748b;background:linear-gradient(135deg,#090d16,#172033 65%,#111827);color:#dbeafe;border-radius:999px;padding:11px 16px;font-weight:900;box-shadow:0 8px 30px #0009,0 0 18px #33415588;letter-spacing:.08em}
-#shadow-ai-launcher:hover{border-color:#93c5fd;box-shadow:0 8px 30px #000b,0 0 22px #60a5fa66}
-#shadow-ai-modal{position:fixed;inset:0;z-index:90;background:#020617dd;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px}
-#shadow-ai-modal.open{display:flex}
-#shadow-ai-panel{width:min(760px,100%);height:min(760px,94dvh);background:linear-gradient(160deg,#0b1220,#111827 60%,#090e18);border:1px solid #475569;border-radius:20px;box-shadow:0 25px 90px #000c;display:flex;flex-direction:column;overflow:hidden;color:#e5e7eb}
-.shadow-ai-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#475569 transparent}
-.shadow-ai-bubble{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
-.shadow-ai-bot{background:#172235;border:1px solid #334155;color:#e2e8f0;align-self:flex-start}
-.shadow-ai-user{background:#1e3a5f;border:1px solid #2563eb;color:#eff6ff;align-self:flex-end}
-.shadow-ai-field{width:100%;background:#070d18;border:1px solid #475569;border-radius:10px;padding:10px;color:#f8fafc;font-size:13px;outline:none}
-.shadow-ai-field:focus{border-color:#60a5fa;box-shadow:0 0 0 2px #3b82f633}
-.shadow-ai-btn{border-radius:10px;padding:9px 12px;font-size:12px;font-weight:900;border:1px solid #475569;background:#1e293b;color:#e2e8f0}
-.shadow-ai-btn.primary{background:#1d4ed8;border-color:#3b82f6;color:white}
-.shadow-ai-btn:disabled{opacity:.45;cursor:not-allowed}
-.shadow-ai-tag{font-size:10px;border:1px solid #475569;border-radius:999px;padding:3px 7px;color:#cbd5e1}
-@media(max-width:520px){#shadow-ai-launcher{right:10px;bottom:16px;padding:10px 13px}#shadow-ai-panel{height:96dvh;border-radius:15px}#shadow-ai-modal{padding:5px}}
+
+        /* ===== 管理員贈送頭像框 2.0：13 款完全獨立的造型 ===== */
+        .admin-special-frame-overlay { position:absolute; inset:-12px; z-index:4; pointer-events:none; border-radius:50%; overflow:visible; isolation:isolate; }
+        .admin-special-frame-overlay:before,.admin-special-frame-overlay:after { content:""; position:absolute; pointer-events:none; }
+        .admin-special-frame-overlay .af-mark { position:absolute; z-index:8; left:50%; top:-13px; transform:translateX(-50%); min-width:25px; padding:2px 5px; border-radius:7px; font:900 8px/1.35 'Share Tech Mono',monospace; letter-spacing:.5px; text-align:center; white-space:nowrap; }
+        .admin-special-frame-overlay .af-detail { position:absolute; z-index:7; pointer-events:none; }
+        .avatar-frame-disco { border:2px solid #ff69e8 !important; box-shadow:0 0 8px #ff36d7,0 0 20px #8b5cf6,0 0 34px rgba(32,234,255,.65) !important; }
+        .af-disco-overlay:before { inset:0; border-radius:50%; background:conic-gradient(#ff39d5 0 8%,#ffe66d 8% 13%,#20eaff 13% 22%,#7b4dff 22% 30%,#66ffbd 30% 39%,#ff39d5 39% 48%,#20eaff 48% 58%,#ffe66d 58% 67%,#7b4dff 67% 78%,#66ffbd 78% 88%,#ff39d5 88%); -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 3px)); mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 3px)); filter:drop-shadow(0 0 7px #ff39d5); animation:af-disco-spin 4s linear infinite; }
+        .af-disco-overlay:after { inset:-7px; border-radius:50%; background:repeating-conic-gradient(from 0deg,transparent 0 8deg,rgba(255,255,255,.9) 8.5deg 9deg,transparent 10deg 20deg); -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px)); mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px)); animation:af-disco-spin 16s linear infinite reverse; }
+        .af-disco-overlay .af-mark { color:#fff; background:#45105c; border:1px solid #ff72e8; box-shadow:0 0 12px #ff39d5; }
+        .af-disco-overlay .af-detail-a,.af-disco-overlay .af-detail-b,.af-disco-overlay .af-detail-c { width:10px;height:10px; border:2px solid white; transform:rotate(45deg); box-shadow:0 0 10px #20eaff,0 0 17px #ff39d5; animation:af-pop 1.2s ease-in-out infinite alternate; }
+        .af-disco-overlay .af-detail-a { top:12%;left:4%; }.af-disco-overlay .af-detail-b { right:2%;top:47%;animation-delay:.3s; }.af-disco-overlay .af-detail-c { bottom:5%;left:47%;animation-delay:.6s; }
+        @keyframes af-disco-spin { to { transform:rotate(360deg); } } @keyframes af-pop { to { transform:rotate(135deg) scale(1.55); opacity:.55; } }
+
+        .avatar-frame-vip { border:3px solid #ffe6a1 !important; box-shadow:0 0 0 2px #8b4b08,0 0 13px #ffc247,0 0 30px rgba(255,190,55,.8) !important; }
+        .af-vipframe-overlay:before { inset:-1px; border-radius:50%; border:5px ridge #ffda72; box-shadow:inset 0 0 8px #fff0b3,0 0 12px #ffbd3e,0 0 24px #a85a0a; background:conic-gradient(from 20deg,transparent 0 8%,rgba(255,244,190,.9) 9%,transparent 12% 24%,rgba(255,180,48,.9) 27%,transparent 31% 55%,rgba(255,244,190,.9) 59%,transparent 63% 100%); animation:af-vip-glint 3.8s ease-in-out infinite; }
+        .af-vipframe-overlay:after { width:42px;height:27px;left:50%;top:-18px;transform:translateX(-50%); background:linear-gradient(135deg,#fff2b0,#e3a42b 55%,#8d4a0c); clip-path:polygon(0 15%,22% 42%,34% 0,50% 38%,70% 0,80% 42%,100% 12%,88% 100%,12% 100%); filter:drop-shadow(0 0 7px #ffbf3f); }
+        .af-vipframe-overlay .af-mark { top:auto;bottom:-16px;color:#fff2c4;background:linear-gradient(90deg,#653006,#d99b26,#653006);border:1px solid #ffe8a1;box-shadow:0 0 12px #ffc247; }
+        .af-vipframe-overlay .af-detail-a,.af-vipframe-overlay .af-detail-b,.af-vipframe-overlay .af-detail-c { width:8px;height:8px; background:linear-gradient(135deg,#fff,#ffcb45 55%,#b66b12); transform:rotate(45deg); box-shadow:0 0 8px #fff0a6; }
+        .af-vipframe-overlay .af-detail-a {left:8%;top:20%;}.af-vipframe-overlay .af-detail-b {right:8%;top:20%;}.af-vipframe-overlay .af-detail-c {left:50%;bottom:0;}
+        @keyframes af-vip-glint { 50% { filter:brightness(1.6) drop-shadow(0 0 10px #ffd76b); } }
+
+        .avatar-frame-blueflame { border:2px solid #b8faff !important; box-shadow:0 0 0 2px #073b78,0 0 12px #16bfff,0 0 30px #006bff,0 0 42px rgba(0,130,255,.8) !important; }
+        .af-blueflame-overlay:before { inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 4%,#fff 5%,#25eaff 9%,#075dff 16%,transparent 23% 30%,#b8ffff 34%,#087dff 42%,transparent 50% 61%,#42eaff 68%,#0048ff 77%,transparent 84% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 2px));filter:drop-shadow(0 0 8px #00cfff);animation:af-blue-surge 3.4s linear infinite; }
+        .af-blueflame-overlay:after { inset:-7px;border-radius:50%;border:2px solid rgba(102,226,255,.75);border-top-color:transparent;border-bottom-color:rgba(0,87,255,.9);filter:drop-shadow(0 0 8px #078cff); }
+        .af-blueflame-overlay .af-mark {color:#eaffff;background:#03275b;border:1px solid #7beaff;box-shadow:0 0 12px #00bfff;}
+        .af-blueflame-overlay .af-detail { width:11px;height:24px;border-radius:90% 0 75% 20%;background:linear-gradient(0deg,#0346ff,#00baff 55%,#fff);filter:drop-shadow(0 0 7px #00cfff);transform-origin:50% 100%;animation:af-flame-dance .65s ease-in-out infinite alternate; }
+        .af-blueflame-overlay .af-detail-a {left:5%;top:16%;transform:rotate(-40deg);}.af-blueflame-overlay .af-detail-b {right:5%;top:16%;transform:rotate(40deg);animation-delay:-.25s;}.af-blueflame-overlay .af-detail-c {left:47%;bottom:-10%;transform:rotate(180deg);animation-delay:-.4s;}
+        @keyframes af-blue-surge { to { transform:rotate(360deg); } } @keyframes af-flame-dance { to { transform:scaleY(1.35) rotate(8deg);filter:brightness(1.6) drop-shadow(0 0 11px #00dfff); } }
+
+        .avatar-frame-voidcore { border:2px solid #d8c4ff !important; box-shadow:0 0 9px #a78bfa,0 0 24px #6d28d9,0 0 42px rgba(40,0,100,.9) !important; }
+        .af-voidcore-overlay:before { inset:5px -5px;border:3px solid #c4b5fd;border-left-color:#3b0764;border-right-color:#fff;border-radius:50%;transform:rotate(-28deg) scaleY(.72);box-shadow:0 0 9px #a78bfa,0 0 22px #6d28d9,inset 0 0 12px #4c1d95;animation:af-void-orbit 7s linear infinite; }
+        .af-voidcore-overlay:after { width:22px;height:22px;right:-4px;top:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 4%,#c4b5fd 12%,#4c1d95 42%,#090014 72%);box-shadow:0 0 12px #a78bfa,0 0 26px #6d28d9; }
+        .af-voidcore-overlay .af-mark {color:#fff;background:#16052b;border:1px solid #c4b5fd;box-shadow:0 0 13px #8b5cf6;}
+        .af-voidcore-overlay .af-detail-a,.af-voidcore-overlay .af-detail-b,.af-voidcore-overlay .af-detail-c {width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 9px #c4b5fd,0 0 16px #7c3aed;}
+        .af-voidcore-overlay .af-detail-a {left:7%;top:50%;}.af-voidcore-overlay .af-detail-b {right:15%;bottom:4%;}.af-voidcore-overlay .af-detail-c {left:40%;top:0;}
+        @keyframes af-void-orbit { to { transform:rotate(332deg) scaleY(.72); } }
+
+        .avatar-frame-plasmastorm {border:2px solid #f0abfc !important;box-shadow:0 0 10px #e879f9,0 0 25px #a21caf,0 0 40px rgba(168,30,220,.7) !important;}
+        .af-plasmastorm-overlay:before {inset:-5px;border-radius:50%;background:conic-gradient(from 12deg,transparent 0 5%,#fff 6%,#e879f9 8%,transparent 11% 20%,#c026d3 23%,#fff 26%,transparent 30% 47%,#f0abfc 50%,transparent 54% 69%,#a21caf 73%,#fff 76%,transparent 80% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));filter:drop-shadow(0 0 9px #e879f9);animation:af-plasma-surge 1.8s steps(2) infinite;}
+        .af-plasmastorm-overlay:after {inset:-10px;border-radius:50%;border:1px solid rgba(232,121,249,.8);border-left-color:transparent;border-bottom-color:transparent;box-shadow:0 0 13px #c026d3;transform:rotate(24deg);}
+        .af-plasmastorm-overlay .af-mark {color:#fff;background:#390744;border:1px solid #f0abfc;box-shadow:0 0 12px #d946ef;}
+        .af-plasmastorm-overlay .af-detail {width:4px;height:29px;background:linear-gradient(#fff,#e879f9,transparent);clip-path:polygon(45% 0,100% 38%,58% 48%,83% 100%,0 54%,38% 43%);filter:drop-shadow(0 0 7px #e879f9);animation:af-bolt 1.1s steps(2) infinite;}
+        .af-plasmastorm-overlay .af-detail-a {left:5%;top:25%;transform:rotate(-30deg);}.af-plasmastorm-overlay .af-detail-b {right:3%;top:38%;transform:rotate(25deg);animation-delay:-.3s;}.af-plasmastorm-overlay .af-detail-c {left:47%;bottom:-10%;transform:rotate(180deg);animation-delay:-.6s;}
+        @keyframes af-plasma-surge {50%{filter:brightness(1.9) drop-shadow(0 0 14px #fff);transform:rotate(18deg) scale(1.03);}} @keyframes af-bolt {50%{opacity:.15;filter:drop-shadow(0 0 12px #fff);}}
+
+        .avatar-frame-galaxy {border:2px solid #a5b4fc !important;box-shadow:0 0 9px #38bdf8,0 0 24px #6366f1,0 0 42px rgba(49,46,129,.85) !important;}
+        .af-galaxy-overlay:before {inset:-3px;border-radius:50%;background:repeating-conic-gradient(from 5deg,transparent 0 9deg,rgba(191,219,254,.9) 9.5deg 10deg,transparent 10.5deg 22deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));filter:drop-shadow(0 0 6px #60a5fa);}
+        .af-galaxy-overlay:after {inset:2px;border-radius:50%;border:1px solid #7dd3fc;border-top-color:transparent;border-bottom-color:#c4b5fd;transform:rotate(38deg) scaleY(.72);box-shadow:0 0 10px #6366f1;}
+        .af-galaxy-overlay .af-mark {color:#fff;background:#11183d;border:1px solid #93c5fd;box-shadow:0 0 12px #6366f1;}
+        .af-galaxy-overlay .af-detail {width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #93c5fd,0 0 15px 4px #6366f1;}
+        .af-galaxy-overlay .af-detail-a {left:9%;top:20%;}.af-galaxy-overlay .af-detail-b {right:8%;top:55%;width:4px;height:4px;}.af-galaxy-overlay .af-detail-c {left:45%;bottom:0;width:5px;height:5px;}
+
+        .avatar-frame-glitch {border:2px solid #67e8f9 !important;box-shadow:3px 0 0 rgba(244,63,94,.85),-3px 0 0 rgba(59,130,246,.85),0 0 18px #22d3ee,0 0 32px #f43f5e !important;}
+        .af-glitch-overlay:before {inset:-4px;border-radius:50%;border:3px solid #22d3ee;box-shadow:5px 0 0 rgba(244,63,94,.85),-4px 0 0 rgba(59,130,246,.85),0 0 13px #22d3ee;animation:af-glitch-jump 2.6s steps(1) infinite;}
+        .af-glitch-overlay:after {inset:-8px;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(34,211,238,.7) 6px,transparent 7px 12px);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 1px));animation:af-scan 1.2s linear infinite;}
+        .af-glitch-overlay .af-mark {color:#fff;background:#061c2c;border:1px solid #fb7185;box-shadow:3px 0 #22d3ee,-3px 0 #f43f5e,0 0 10px #22d3ee;}
+        .af-glitch-overlay .af-detail {height:4px;background:#fff;box-shadow:0 0 7px #22d3ee,4px 0 #f43f5e,-4px 0 #3b82f6;animation:af-glitch-jump 1.6s steps(1) infinite;}
+        .af-glitch-overlay .af-detail-a {left:-3px;top:30%;width:20px;}.af-glitch-overlay .af-detail-b {right:-4px;top:62%;width:16px;animation-delay:-.5s;}.af-glitch-overlay .af-detail-c {left:35%;bottom:-4px;width:24px;animation-delay:-1s;}
+        @keyframes af-glitch-jump {0%,88%,100%{transform:translate(0);clip-path:inset(0);}90%{transform:translate(4px,-2px);clip-path:inset(15% 0 55% 0);}94%{transform:translate(-4px,2px);clip-path:inset(60% 0 12% 0);}} @keyframes af-scan {to{background-position:0 24px;}}
+
+        .avatar-frame-toxic {border:3px dotted #bef264 !important;box-shadow:0 0 12px #84cc16,0 0 28px #16a34a,0 0 42px rgba(22,163,74,.7) !important;}
+        .af-toxic-overlay:before {inset:-5px;border-radius:50%;border:4px dotted #d9f99d;box-shadow:0 0 12px #84cc16,0 0 24px #16a34a;animation:af-toxic-breathe 2s ease-in-out infinite;}
+        .af-toxic-overlay:after {inset:-10px;border-radius:50%;border:2px solid rgba(163,230,53,.65);border-top-color:transparent;border-right-color:transparent;transform:rotate(-25deg);}
+        .af-toxic-overlay .af-mark {color:#ecfccb;background:#10220a;border:1px solid #bef264;box-shadow:0 0 12px #84cc16;}
+        .af-toxic-overlay .af-detail {border-radius:50%;background:radial-gradient(circle at 30% 25%,#f7fee7,#a3e635 55%,#166534);border:1px solid #ecfccb;box-shadow:0 0 9px #84cc16;animation:af-bubble 2.8s ease-in-out infinite;}
+        .af-toxic-overlay .af-detail-a {width:10px;height:10px;left:1%;top:23%;}.af-toxic-overlay .af-detail-b {width:7px;height:7px;right:1%;top:47%;animation-delay:-.8s;}.af-toxic-overlay .af-detail-c {width:5px;height:5px;left:52%;bottom:-7px;animation-delay:-1.6s;}
+        @keyframes af-toxic-breathe {50%{filter:brightness(1.6) drop-shadow(0 0 10px #84cc16);transform:scale(1.035);}} @keyframes af-bubble {50%{transform:translateY(-7px) scale(1.25);}}
+
+        .avatar-frame-thunder {border:2px solid #fef08a !important;box-shadow:0 0 9px #60a5fa,0 0 22px #2563eb,0 0 40px rgba(37,99,235,.8) !important;}
+        .af-thunder-overlay:before {inset:-4px;border-radius:50%;border:3px solid #fef08a;border-left-color:transparent;border-bottom-color:#60a5fa;box-shadow:0 0 12px #60a5fa,0 0 25px #2563eb;animation:af-thunder-flash 2.4s infinite;}
+        .af-thunder-overlay:after {width:23px;height:37px;right:-7px;top:14%;background:linear-gradient(#fff,#fde047 45%,#3b82f6);clip-path:polygon(55% 0,100% 0,65% 39%,100% 39%,20% 100%,39% 53%,0 53%);filter:drop-shadow(0 0 8px #60a5fa);}
+        .af-thunder-overlay .af-mark {color:#fff;background:#101c38;border:1px solid #fde047;box-shadow:0 0 12px #3b82f6;}
+        .af-thunder-overlay .af-detail {width:2px;height:25px;background:linear-gradient(#fff,#fde047,#60a5fa,transparent);filter:drop-shadow(0 0 5px #60a5fa);clip-path:polygon(45% 0,100% 35%,55% 44%,90% 100%,0 54%,42% 43%);animation:af-thunder-flash 1.8s infinite;}
+        .af-thunder-overlay .af-detail-a {left:5%;top:15%;transform:rotate(-22deg);}.af-thunder-overlay .af-detail-b {left:14%;bottom:2%;transform:rotate(28deg);animation-delay:-.6s;}.af-thunder-overlay .af-detail-c {right:15%;bottom:0;transform:rotate(12deg);animation-delay:-1.2s;}
+        @keyframes af-thunder-flash {0%,76%,100%{opacity:.45;}80%{opacity:1;filter:brightness(2) drop-shadow(0 0 13px #fff);}87%{opacity:.2;}92%{opacity:1;}}
+
+        .avatar-frame-frostcrown {border:3px double #e0f2fe !important;box-shadow:0 0 10px #7dd3fc,0 0 25px #0284c7,0 0 42px rgba(2,132,199,.75) !important;}
+        .af-frostcrown-overlay:before {inset:-5px;border-radius:50%;border:3px double #e0f2fe;background:conic-gradient(from 0deg,transparent 0 8%,rgba(186,230,253,.85) 9% 11%,transparent 13% 24%,rgba(255,255,255,.9) 25% 27%,transparent 29% 48%,rgba(125,211,252,.9) 50% 53%,transparent 55% 76%,rgba(186,230,253,.9) 78% 81%,transparent 84%);box-shadow:0 0 12px #7dd3fc,inset 0 0 10px #38bdf8;animation:af-frost-turn 22s linear infinite;}
+        .af-frostcrown-overlay:after {left:50%;top:-17px;transform:translateX(-50%);width:54px;height:27px;background:linear-gradient(135deg,#fff,#bae6fd 45%,#0284c7);clip-path:polygon(0 100%,10% 34%,26% 67%,38% 0,52% 66%,68% 12%,79% 68%,100% 28%,91% 100%);filter:drop-shadow(0 0 8px #7dd3fc);}
+        .af-frostcrown-overlay .af-mark {color:#fff;background:#082b46;border:1px solid #bae6fd;box-shadow:0 0 12px #38bdf8;top:auto;bottom:-15px;}
+        .af-frostcrown-overlay .af-detail {width:12px;height:17px;background:linear-gradient(135deg,#fff,#bae6fd 55%,#0284c7);clip-path:polygon(50% 0,100% 55%,50% 100%,0 55%);filter:drop-shadow(0 0 7px #7dd3fc);}
+        .af-frostcrown-overlay .af-detail-a {left:2%;top:32%;}.af-frostcrown-overlay .af-detail-b {right:2%;top:32%;transform:rotate(35deg);}.af-frostcrown-overlay .af-detail-c {left:47%;bottom:-8px;transform:rotate(90deg);}
+        @keyframes af-frost-turn {to{transform:rotate(360deg);}}
+
+        .avatar-frame-solareclipse {border:3px solid #fcd34d !important;box-shadow:0 0 12px #fb923c,0 0 28px #ea580c,0 0 46px rgba(234,88,12,.8) !important;}
+        .af-solareclipse-overlay:before {inset:-8px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#fef3c7 0 2deg,transparent 2.5deg 13deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 2px));filter:drop-shadow(0 0 8px #fb923c);animation:af-sun-ray 18s linear infinite;}
+        .af-solareclipse-overlay:after {inset:1px;border-radius:50%;border:4px solid #fbbf24;border-right-color:transparent;border-bottom-color:#7c2d12;box-shadow:0 0 12px #fb923c,inset 0 0 10px #ea580c;}
+        .af-solareclipse-overlay .af-mark {color:#fff7ed;background:#431407;border:1px solid #fbbf24;box-shadow:0 0 13px #ea580c;}
+        .af-solareclipse-overlay .af-detail {width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7c2,#fbbf24 45%,#c2410c 75%);box-shadow:0 0 10px #fb923c,0 0 20px #ea580c;}
+        .af-solareclipse-overlay .af-detail-a {left:0;top:20%;}.af-solareclipse-overlay .af-detail-b {right:0;top:20%;}.af-solareclipse-overlay .af-detail-c {left:46%;bottom:-9px;}
+        @keyframes af-sun-ray {to{transform:rotate(360deg);}}
+
+        .avatar-frame-ancientrune {border:3px double #c4b5fd !important;box-shadow:0 0 10px #8b5cf6,0 0 25px #6d28d9,0 0 42px rgba(109,40,217,.8) !important;}
+        .af-ancientrune-overlay:before {inset:-5px;border-radius:50%;border:4px double #c4b5fd;box-shadow:0 0 12px #8b5cf6,inset 0 0 10px #7c3aed;background:repeating-conic-gradient(from 0deg,transparent 0 12deg,rgba(196,181,253,.8) 12.5deg 14deg,transparent 14.5deg 30deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));}
+        .af-ancientrune-overlay:after {inset:-10px;border-radius:50%;border:1px dashed #f0abfc;border-left-color:transparent;border-right-color:transparent;animation:af-rune-rotate 28s linear infinite;}
+        .af-ancientrune-overlay .af-mark {color:#ede9fe;background:#21143c;border:1px solid #c4b5fd;box-shadow:0 0 12px #7c3aed;}
+        .af-ancientrune-overlay .af-detail {width:17px;height:17px;display:grid;place-items:center;color:#f5d0fe;font:900 13px serif;text-shadow:0 0 8px #a78bfa,0 0 14px #7c3aed;}
+        .af-ancientrune-overlay .af-detail:before {content:"ᚱ";}.af-ancientrune-overlay .af-detail-a {left:-2%;top:25%;}.af-ancientrune-overlay .af-detail-b {right:-2%;top:25%;transform:rotate(90deg);}.af-ancientrune-overlay .af-detail-c {left:46%;bottom:-9px;transform:rotate(180deg);}
+        @keyframes af-rune-rotate {to{transform:rotate(360deg);}}
+
+        .avatar-frame-chronos {border:3px solid #fcd34d !important;box-shadow:0 0 9px #f59e0b,0 0 23px #0ea5e9,0 0 42px rgba(14,165,233,.75) !important;}
+        .af-chronos-overlay:before {inset:-5px;border-radius:50%;border:3px solid #fcd34d;background:repeating-conic-gradient(from 0deg,rgba(125,211,252,.95) 0 1deg,transparent 1.5deg 15deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 2px));box-shadow:0 0 12px #f59e0b,0 0 24px #0ea5e9;}
+        .af-chronos-overlay:after {inset:4px;border-radius:50%;border:1px dotted #7dd3fc;box-shadow:0 0 8px #0ea5e9;transform:rotate(15deg) scaleY(.78);}
+        .af-chronos-overlay .af-mark {color:#fff;background:#10233a;border:1px solid #fcd34d;box-shadow:0 0 12px #0ea5e9;}
+        .af-chronos-overlay .af-detail {left:50%;top:50%;width:3px;height:23px;background:linear-gradient(#fff,#fcd34d 55%,#0ea5e9);transform-origin:50% 0;box-shadow:0 0 7px #0ea5e9;}
+        .af-chronos-overlay .af-detail-a {transform:rotate(0deg);}.af-chronos-overlay .af-detail-b {height:17px;transform:rotate(120deg);}.af-chronos-overlay .af-detail-c {height:13px;transform:rotate(240deg);}
+        @media (prefers-reduced-motion:reduce) { .admin-special-frame-overlay *, .admin-special-frame-overlay:before,.admin-special-frame-overlay:after {animation:none !important;} }
 
 </style>
 </head>
@@ -2256,8 +2347,9 @@
             const safeSrc = (avatarUrl && avatarUrl.startsWith('data:image/')) ? avatarUrl : DEFAULT_AVATAR_URL;
             const frameClass = getAvatarFrameClass(frameId);
             const isCyber = frameId === 'cyber';
-            const adminAnimatedFrameIds = ['voidcore','plasmastorm','galaxy','glitch','toxic','thunder','frostcrown','solareclipse','ancientrune','chronos'];
-            const isSpecialFrame = ['disco','vipframe','blueflame',...adminAnimatedFrameIds].includes(frameId);
+            // 13 款管理員贈送頭像框各自使用獨立造型；飛龍保持原版。
+            const adminAnimatedFrameIds = ['disco','vipframe','blueflame','voidcore','plasmastorm','galaxy','glitch','toxic','thunder','frostcrown','solareclipse','ancientrune','chronos'];
+            const isSpecialFrame = adminAnimatedFrameIds.includes(frameId);
             const customFrame = window.customAvatarFrames?.[frameId];
             const dragonOverlay = frameId === 'dragon' ? `
                 <span class="dragon-avatar-orbit" aria-hidden="true">
@@ -2282,11 +2374,8 @@
                     <i class="dragon-flame f1"></i><i class="dragon-flame f2"></i><i class="dragon-flame f3"></i><i class="dragon-flame f4"></i>
                 </span>` : '';
             const customOverlay = customFrame?.image ? `<img class="custom-frame-overlay" src="${customFrame.image}" alt="自製頭像框">` : '';
-            const adminFrameMarks = {voidcore:'VOID',plasmastorm:'PULSE',galaxy:'✦',glitch:'ERR',toxic:'BIO',thunder:'VOLT',frostcrown:'❄',solareclipse:'SOL',ancientrune:'ᚱ',chronos:'◷'};
-            const specialOverlay = frameId === 'disco' ? `<span class="special-frame-overlay disco-frame-overlay" aria-hidden="true"></span>`
-                : frameId === 'vipframe' ? `<span class="special-frame-overlay vip-frame-overlay" aria-hidden="true"><span class="vip-frame-crown">♛</span><span class="vip-frame-label">VIP</span></span>`
-                : frameId === 'blueflame' ? `<span class="special-frame-overlay blueflame-frame-overlay" aria-hidden="true"><i class="blue-flame f1"></i><i class="blue-flame f2"></i><i class="blue-flame f3"></i><i class="blue-flame f4"></i><i class="blue-flame f5"></i><i class="blue-flame f6"></i></span>`
-                : adminAnimatedFrameIds.includes(frameId) ? `<span class="special-frame-overlay admin-special-frame-overlay admin-frame-${frameId}" aria-hidden="true"><span class="admin-frame-mark">${adminFrameMarks[frameId] || '★'}</span><i class="admin-frame-particle p1"></i><i class="admin-frame-particle p2"></i><i class="admin-frame-particle p3"></i></span>` : '';
+            const adminFrameMarks = {disco:'✦',vipframe:'♛',blueflame:'🔥',voidcore:'VOID',plasmastorm:'PULSE',galaxy:'✧',glitch:'ERR',toxic:'BIO',thunder:'VOLT',frostcrown:'❄',solareclipse:'SOL',ancientrune:'ᚱ',chronos:'◷'};
+            const specialOverlay = adminAnimatedFrameIds.includes(frameId) ? `<span class="special-frame-overlay admin-special-frame-overlay af-${frameId}-overlay" aria-hidden="true"><span class="admin-frame-mark af-mark">${adminFrameMarks[frameId] || '★'}</span><i class="af-detail af-detail-a"></i><i class="af-detail af-detail-b"></i><i class="af-detail af-detail-c"></i></span>` : '';
             const overlays = isCyber ? `
                 <span class="cyber-binary-tag cyber-bit-tl">1</span>
                 <span class="cyber-binary-tag cyber-bit-tr">0</span>
@@ -5879,202 +5968,6 @@
                 badge.textContent = "連線異常";
             }
         });
-    
-
-        // ================= 黑影 AI 測試版 =================
-        // 所有 AI 資料只寫入 shadowAI/*，不碰玩家資料、聊天、私訊或既有遊戲節點。
-        const shadowAIBaseRef = ref(db, 'shadowAI');
-        const shadowAIKnowledgeRef = ref(db, 'shadowAI/knowledge');
-        const shadowAIPendingRef = ref(db, 'shadowAI/pending');
-        const shadowAIKnowledge = [];
-        let shadowAIHistory = [];
-        let shadowAIPendingUnsub = null;
-        let shadowAIKnowledgeUnsub = null;
-        let shadowAIHistoryUnsub = null;
-
-        const shadowAISeed = [
-            {id:'seed_meg',questions:['MEG是什麼','MEG代表什麼','巡邏隊是誰','警察是哪個組織','MEG是不是巡邏跟警察'],keywords:['meg','巡邏','警察','巡邏隊'],answer:'依照目前提供的遊戲資料，MEG 就是你所說的巡邏與警察，不另外拆成三個不同組織。',source:'玩家提供並確認',verified:true},
-            {id:'seed_attributes',questions:['力量最高幾等','力量上限是多少','敏捷可以升到幾等','防禦最高等級','屬性滿等是多少'],keywords:['力量','敏捷','防禦','屬性','上限','20等'],answer:'力量、敏捷、防禦的最高等級都是 20 級。',source:'玩家提供並確認',verified:true},
-            {id:'seed_rarity',questions:['物品稀有度有哪些','稀有度順序','裝備顏色等級','物品分幾個等級'],keywords:['普通','藍','深藍','紫','小紅','大紅','金槍','獨家','稀有度'],answer:'目前確認的物品稀有度順序是：普通 → 藍 → 深藍 → 紫 → 小紅 → 大紅 → 金槍 → 獨家。',source:'玩家提供並確認',verified:true},
-            {id:'seed_level0',questions:['Level 0是什麼','零層叫什麼','起始樓層在哪'],keywords:['level 0','零層','The Lobby','黃色辦公室'],answer:'資料庫整理的名稱是 Level 0 — The Lobby，也就是玩家開始探索的黃色辦公室區域。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_level01',questions:['Level 0.1是什麼','紅色房間在哪一層'],keywords:['level 0.1','red rooms','紅色房間'],answer:'Level 0.1 的名稱是 The Red Rooms，資料整理描述為紅色牆面與地毯的區域；部分細節目前仍不完整。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_level1',questions:['Level 1是什麼','停車場在哪一層','Parking Zone'],keywords:['level 1','parking zone','停車場','發電機'],answer:'Level 1 的名稱是 The Parking Zone，主要環境像大型停車場。資料整理提到發電機電力耗盡時，大部分區域會變暗。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_stamina',questions:['體力有什麼用','耐力是做什麼的'],keywords:['體力','耐力','stamina','奔跑','跳躍'],answer:'資料整理指出，體力會用於奔跑、跳躍及近距離活動；消耗品可以恢復體力。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_needs',questions:['營養和水分有什麼用','飢餓口渴會怎樣'],keywords:['營養','水分','飢餓','口渴','hydration','nutrition'],answer:'資料整理指出，營養與水分太低時會持續受到傷害；較高的營養與水分也會提升消耗品帶來的恢復效果。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_danger',questions:['危險區是什麼','Danger Zone會怎樣','離開危險區會保存嗎'],keywords:['danger zone','危險區','保存','物品','離開遊戲'],answer:'資料整理提醒：在 Danger Zone 區域離開遊戲時，背包物品可能不會保存；介面會出現黃色三角形警告。',source:'已提供的 Wiki 資料整理',verified:true},
-            {id:'seed_entities',questions:['有哪些實體','怪物有哪些'],keywords:['Bacteria','Shrieker','Skin Stealer','Wretch','Husk','Brute','Phantom','Vagrant','實體','怪物'],answer:'目前整理到的實體名稱有：Bacteria、Shrieker、Skin Stealer、Wretch、Husk、Brute、Phantom、Vagrant。各實體的完整行為與應對細節尚未全部確認。',source:'已提供的 Wiki 資料整理',verified:true}
-        ];
-        shadowAIKnowledge.push(...shadowAISeed);
-
-        function shadowAINormalize(value){
-            let s=String(value||'').toLowerCase().replace(/[\s\p{P}\p{S}、，。！？：；「」『』（）【】《》]/gu,'');
-            const replacements=[
-                [/最高等級|最高幾等|滿等|滿級|上限|最多可以升到/g,'最高'],
-                [/力量值|力氣|強度/g,'力量'],[/敏捷值|靈敏度/g,'敏捷'],[/防禦值|抗性|抵抗/g,'防禦'],
-                [/警察|巡邏隊|巡邏人員/g,'meg'],[/物品階級|裝備等級|顏色等級/g,'稀有度'],
-                [/第零層|零層|起始層/g,'level0'],[/紅房間|紅色房間/g,'level01'],[/停車場層|第一層/g,'level1']
-            ];
-            for(const [re,to] of replacements)s=s.replace(re,to);
-            return s;
-        }
-        function shadowAIBigrams(str){
-            const a=Array.from(str); const out=new Set();
-            if(a.length===1)out.add(a[0]);
-            for(let i=0;i<a.length-1;i++)out.add(a[i]+a[i+1]);
-            return out;
-        }
-        function shadowAISimilarity(a,b){
-            const x=shadowAINormalize(a),y=shadowAINormalize(b);
-            if(!x||!y)return 0;
-            if(x===y)return 1;
-            if(x.includes(y)||y.includes(x))return Math.min(x.length,y.length)/Math.max(x.length,y.length)*.92+.08;
-            const A=shadowAIBigrams(x),B=shadowAIBigrams(y);let same=0;
-            for(const v of A)if(B.has(v))same++;
-            return A.size+B.size?2*same/(A.size+B.size):0;
-        }
-        function shadowAIFindAnswer(question){
-            const q=shadowAINormalize(question); let best=null,bestScore=0;
-            for(const item of shadowAIKnowledge){
-                const candidates=[...(item.questions||[]),...(item.keywords||[])];
-                let score=0;
-                for(const c of candidates)score=Math.max(score,shadowAISimilarity(q,c));
-                const qTokens=Array.from(new Set((item.keywords||[]).map(shadowAINormalize).filter(Boolean)));
-                const hits=qTokens.filter(k=>q.includes(k)||k.includes(q)).length;
-                if(qTokens.length)score=Math.max(score,Math.min(.82,hits/qTokens.length*.72));
-                if(score>bestScore){bestScore=score;best=item;}
-            }
-            return bestScore>=.28?{item:best,score:bestScore}:null;
-        }
-        function shadowAISafeText(s){return String(s??'').replace(/[<>]/g,'');}
-        function shadowAIRenderMessage(role,text,meta=''){
-            const list=document.getElementById('shadow-ai-messages');if(!list)return;
-            const bubble=document.createElement('div');bubble.className='shadow-ai-bubble '+(role==='user'?'shadow-ai-user':'shadow-ai-bot');
-            bubble.textContent=shadowAISafeText(text);
-            if(meta){const small=document.createElement('div');small.className='mt-2 text-[10px] opacity-65';small.textContent=meta;bubble.appendChild(small);}
-            list.appendChild(bubble);list.scrollTop=list.scrollHeight;
-        }
-        async function shadowAISaveConversation(role,text){
-            const uid=window.currentUserUid;if(!uid)return;
-            try{const r=push(ref(db,`shadowAI/conversations/${uid}`));await set(r,{role,text:String(text).slice(0,1200),createdAt:Date.now()});}catch(e){console.warn('Shadow AI history save failed',e);}
-        }
-        async function shadowAISend(){
-            const input=document.getElementById('shadow-ai-question');if(!input)return;
-            const question=input.value.trim();if(!question)return;
-            input.value='';shadowAIRenderMessage('user',question);await shadowAISaveConversation('user',question);
-            const match=shadowAIFindAnswer(question);
-            let answer,meta='';
-            if(match){
-                answer=match.item.answer||'這筆資料目前沒有完整答案。';
-                meta=`資料來源：${match.item.source||'黑影資料庫'}｜符合度：${Math.round(match.score*100)}%`;
-                if(match.item.id&&!String(match.item.id).startsWith('seed_')){
-                    try{await runTransaction(ref(db,`shadowAI/faqStats/${match.item.id}`),v=>(Number(v)||0)+1);}catch(e){}
-                }
-            }else{
-                answer='這個問題目前還沒有足夠可靠的資料。我不會憑空編造答案。你可以按「提供新資料」，提交你知道的問題與答案；經管理員確認後，我就能把它納入共用資料庫。';
-                meta='目前沒有找到可靠匹配';
-            }
-            shadowAIRenderMessage('bot',answer,meta);await shadowAISaveConversation('assistant',answer);
-        }
-        function shadowAIOpenContribution(){
-            document.getElementById('shadow-ai-contribute')?.classList.toggle('hidden');
-        }
-        async function shadowAISubmitContribution(){
-            const q=document.getElementById('shadow-ai-new-q')?.value.trim();
-            const a=document.getElementById('shadow-ai-new-a')?.value.trim();
-            const note=document.getElementById('shadow-ai-new-note')?.value.trim()||'';
-            if(!q||!a){window.showToast?.('請填寫問題和答案','error');return;}
-            const btn=document.getElementById('shadow-ai-submit-knowledge');if(btn)btn.disabled=true;
-            try{
-                const r=push(shadowAIPendingRef);
-                await set(r,{question:q,answer:a,keywords:q.split(/[，,、\s]+/).filter(Boolean),note,nickname:window.state?.userNickname||'玩家',uid:window.currentUserUid||'',status:'pending',createdAt:Date.now()});
-                document.getElementById('shadow-ai-new-q').value='';document.getElementById('shadow-ai-new-a').value='';document.getElementById('shadow-ai-new-note').value='';
-                document.getElementById('shadow-ai-contribute')?.classList.add('hidden');
-                window.showToast?.('已送交黑影資料審核，通過後就會加入資料庫','success');
-            }catch(e){console.error(e);window.showToast?.('提交失敗，請稍後再試','error');}
-            finally{if(btn)btn.disabled=false;}
-        }
-        async function shadowAILoadPending(){
-            if(!window.state?.isAdmin)return;
-            const box=document.getElementById('shadow-ai-pending-list');if(!box)return;
-            box.textContent='正在讀取待審核資料…';
-            try{
-                const snap=await get(shadowAIPendingRef);const data=snap.val()||{};box.innerHTML='';
-                const rows=Object.entries(data).filter(([,v])=>v?.status==='pending');
-                if(!rows.length){box.textContent='目前沒有待審核資料。';return;}
-                for(const [id,item] of rows){
-                    const card=document.createElement('div');card.className='rounded-xl border border-slate-700 bg-slate-900/70 p-3 space-y-2';
-                    const q=document.createElement('div');q.className='text-xs font-bold text-sky-200';q.textContent='問題：'+(item.question||'');
-                    const a=document.createElement('div');a.className='text-xs text-slate-200 whitespace-pre-wrap';a.textContent='答案：'+(item.answer||'');
-                    const who=document.createElement('div');who.className='text-[10px] text-slate-500';who.textContent=`提交者：${item.nickname||'玩家'}｜${new Date(item.createdAt||Date.now()).toLocaleString()}`;
-                    const actions=document.createElement('div');actions.className='flex gap-2';
-                    const ok=document.createElement('button');ok.className='shadow-ai-btn primary';ok.textContent='確認並納入資料庫';ok.onclick=()=>shadowAIApprove(id,item);
-                    const no=document.createElement('button');no.className='shadow-ai-btn';no.textContent='拒絕';no.onclick=()=>shadowAIReject(id);
-                    actions.append(ok,no);card.append(q,a,who,actions);box.append(card);
-                }
-            }catch(e){box.textContent='無法讀取審核資料，請確認 Firebase 權限設定。';console.warn(e);}
-        }
-        async function shadowAIApprove(id,item){
-            if(!window.state?.isAdmin){window.showToast?.('只有管理員能審核','error');return;}
-            try{
-                const target=push(shadowAIKnowledgeRef);
-                await set(target,{question:item.question,questions:[item.question],answer:item.answer,keywords:item.keywords||[],source:`玩家 ${item.nickname||'玩家'} 提供／管理員審核`,verified:true,approvedBy:window.currentUserUid,approvedAt:Date.now(),createdAt:item.createdAt||Date.now()});
-                await remove(ref(db,`shadowAI/pending/${id}`));
-                window.showToast?.('已納入黑影共用資料庫','success');await shadowAILoadPending();
-            }catch(e){console.error(e);window.showToast?.('審核失敗，請檢查 Firebase 規則','error');}
-        }
-        async function shadowAIReject(id){
-            if(!window.state?.isAdmin)return;
-            try{await remove(ref(db,`shadowAI/pending/${id}`));await shadowAILoadPending();}catch(e){window.showToast?.('拒絕操作失敗','error');}
-        }
-        function shadowAIMountUI(){
-            if(document.getElementById('shadow-ai-launcher'))return;
-            const launcher=document.createElement('button');launcher.id='shadow-ai-launcher';launcher.type='button';launcher.textContent='◈ 黑影 AI';launcher.onclick=()=>document.getElementById('shadow-ai-modal').classList.add('open');
-            const modal=document.createElement('div');modal.id='shadow-ai-modal';
-            modal.innerHTML=`<section id="shadow-ai-panel" role="dialog" aria-modal="true" aria-label="黑影 AI 測試版">
-                <header class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-700 bg-slate-950/80"><div><div class="font-black tracking-widest text-sky-200">◈ 黑影 AI <span class="text-[10px] text-amber-300">TEST</span></div><div class="text-[10px] text-slate-500 mt-1">LEVEL-0 遊戲資料助手｜知識檢索測試版</div></div><button id="shadow-ai-close" class="text-slate-400 hover:text-white text-xl px-2" type="button">×</button></header>
-                <div class="flex flex-wrap items-center gap-2 px-4 py-2 border-b border-slate-800"><span class="shadow-ai-tag">自然語意近似匹配</span><span class="shadow-ai-tag">玩家資料提案</span><span class="shadow-ai-tag">管理員審核</span><span class="shadow-ai-tag">UID 獨立記憶</span></div>
-                <div id="shadow-ai-messages" class="shadow-ai-scroll flex-1 p-4 flex flex-col gap-3"><div class="shadow-ai-bubble shadow-ai-bot">訊號已接通。告訴我你想知道的遊戲情報。即使問法不同，我也會嘗試比對相近意思；沒有可靠資料時，我會明確告訴你。</div></div>
-                <div class="border-t border-slate-800 p-3 space-y-2"><div class="flex gap-2"><input id="shadow-ai-question" class="shadow-ai-field flex-1" maxlength="300" placeholder="輸入遊戲問題…"><button id="shadow-ai-send" class="shadow-ai-btn primary">傳送</button></div>
-                <div class="flex flex-wrap gap-2"><button id="shadow-ai-contribute-toggle" class="shadow-ai-btn">＋ 提供新資料</button><button id="shadow-ai-review-toggle" class="shadow-ai-btn hidden">管理員資料審核</button><span class="text-[10px] text-slate-500 self-center">測試版：答案以已確認資料為準</span></div>
-                <div id="shadow-ai-contribute" class="hidden rounded-xl border border-slate-700 bg-slate-950/70 p-3 space-y-2"><div class="text-xs font-black text-sky-200">提交新問題與答案</div><input id="shadow-ai-new-q" class="shadow-ai-field" maxlength="250" placeholder="玩家可能會怎麼問？"><textarea id="shadow-ai-new-a" class="shadow-ai-field min-h-[82px]" maxlength="1500" placeholder="正確答案或遊戲資料…"></textarea><input id="shadow-ai-new-note" class="shadow-ai-field" maxlength="300" placeholder="補充來源／備註（選填）"><button id="shadow-ai-submit-knowledge" class="shadow-ai-btn primary w-full">送交管理員審核</button><div class="text-[10px] text-slate-500">提交內容不會立即成為正式答案；管理員確認後才會公開給所有玩家。</div></div>
-                <div id="shadow-ai-review" class="hidden rounded-xl border border-amber-700/50 bg-slate-950/80 p-3 space-y-2"><div class="text-xs font-black text-amber-200">待審核知識</div><div id="shadow-ai-pending-list" class="shadow-ai-scroll max-h-48 space-y-2 text-xs"></div></div></div>
-                </section>`;
-            document.body.append(launcher,modal);
-            document.getElementById('shadow-ai-close').onclick=()=>modal.classList.remove('open');
-            modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
-            document.getElementById('shadow-ai-send').onclick=shadowAISend;
-            document.getElementById('shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter')shadowAISend();});
-            document.getElementById('shadow-ai-contribute-toggle').onclick=shadowAIOpenContribution;
-            document.getElementById('shadow-ai-submit-knowledge').onclick=shadowAISubmitContribution;
-            document.getElementById('shadow-ai-review-toggle').onclick=async()=>{document.getElementById('shadow-ai-review').classList.toggle('hidden');await shadowAILoadPending();};
-            if(window.state?.isAdmin)document.getElementById('shadow-ai-review-toggle').classList.remove('hidden');
-            // 每位玩家只讀寫自己的對話分支，不讀取其他 UID 的記錄。
-            const uid=window.currentUserUid;
-            if(uid){
-                const historyQuery=query(ref(db,`shadowAI/conversations/${uid}`),limitToLast(30));
-                const historyBox=document.getElementById('shadow-ai-messages');if(historyBox)historyBox.dataset.historyLoaded='1';
-                shadowAIHistoryUnsub=onValue(historyQuery,snap=>{
-                    shadowAIHistory=Object.values(snap.val()||{});
-                    const list=document.getElementById('shadow-ai-messages');if(!list||!list.dataset.historyLoaded)return;
-                    list.innerHTML='';
-                    for(const m of shadowAIHistory)shadowAIRenderMessage(m.role==='user'?'user':'bot',m.text||'');
-                });
-            }
-            shadowAIKnowledgeUnsub=onValue(shadowAIKnowledgeRef,snap=>{
-                const cloud=snap.val()||{};
-                const local=shadowAISeed.slice();
-                for(const [id,v] of Object.entries(cloud))local.push({id,questions:v.questions||[v.question||''],keywords:v.keywords||[],answer:v.answer||'',source:v.source||'管理員確認資料',verified:!!v.verified});
-                shadowAIKnowledge.splice(0,shadowAIKnowledge.length,...local);
-            },err=>console.warn('Shadow AI knowledge read error',err));
-        }
-        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',shadowAIMountUI);else shadowAIMountUI();
-        // 管理員登入後顯示審核入口；不改動原有管理員驗證流程。
-        const shadowAIAdminWatcher=setInterval(()=>{
-            const b=document.getElementById('shadow-ai-review-toggle');
-            if(b)b.classList.toggle('hidden',!window.state?.isAdmin);
-        },1500);
-        // ================= 黑影 AI 測試版結束 =================
-
-</script>
+    </script>
 </body>
                     </html>
