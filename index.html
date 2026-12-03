@@ -771,7 +771,7 @@
 
 /* ===== 神聖天界頭像框：六翼天使白金神座 ===== */
 .avatar-frame-divineheaven{position:relative!important;z-index:2;border:2px solid #fff0bd!important;box-shadow:0 0 0 2px #a86c19,0 0 9px #fff5cf,0 0 22px #e5ad3d,0 0 38px rgba(255,222,143,.72)!important}
-.af-divineheaven-overlay{position:absolute;inset:-42%;z-index:6;pointer-events:none;overflow:visible;isolation:isolate;filter:drop-shadow(0 0 4px rgba(255,218,132,.9))}
+.af-divineheaven-overlay{position:absolute;inset:-48%;z-index:1;pointer-events:none;overflow:visible;isolation:isolate;filter:drop-shadow(0 0 4px rgba(255,218,132,.72))}
 .af-divineheaven-overlay svg{width:100%;height:100%;overflow:visible;display:block}
 .af-divineheaven-overlay .dh-halo{fill:none;stroke:#ffe8a6;stroke-width:1.15;opacity:.88;transform-origin:100px 100px;animation:dh-orbit 13s linear infinite}
 .af-divineheaven-overlay .dh-halo.alt{stroke:#fff9e8;stroke-dasharray:2 5;animation-duration:19s;animation-direction:reverse}
@@ -792,12 +792,15 @@
 @keyframes dh-crown{0%,100%{filter:drop-shadow(0 0 3px #f4c86d)}50%{filter:drop-shadow(0 0 11px #fff2bd)}}
 @media(prefers-reduced-motion:reduce){.af-divineheaven-overlay *{animation:none!important}}
 /* 神聖天界 2.0：多層聖環、神光柱、聖焰、雷弧與星塵；中央頭像保持清晰 */
-.af-divineheaven-overlay{inset:-55%;filter:drop-shadow(0 0 7px rgba(255,226,153,.95)) drop-shadow(0 0 18px rgba(255,190,72,.65))}
+.af-divineheaven-overlay{inset:-52%;z-index:1;filter:drop-shadow(0 0 5px rgba(255,226,153,.72)) drop-shadow(0 0 12px rgba(255,190,72,.42))}
 .af-divineheaven-overlay:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse at 50% 8%,rgba(255,250,220,.46),transparent 34%),radial-gradient(circle,transparent 47%,rgba(255,218,125,.18) 50%,transparent 66%);animation:dh-aura-pulse 2.8s ease-in-out infinite;mix-blend-mode:screen}
 .af-divineheaven-overlay:after{content:"✦  ✧  ✦";position:absolute;left:50%;top:3%;transform:translateX(-50%);font-size:clamp(10px,2vw,18px);letter-spacing:12px;color:#fff9dc;text-shadow:0 0 8px #fff,0 0 18px #eab54e;white-space:nowrap;animation:dh-crown 2.2s ease-in-out infinite}
 .af-divineheaven-overlay .dh-halo.h3{stroke:#fffdf0;stroke-width:.8;stroke-dasharray:1 4;animation-duration:8s}
 .af-divineheaven-overlay .dh-halo.h4{stroke:#e8b34e;stroke-width:1.4;stroke-dasharray:14 5 2 5;animation-duration:23s;animation-direction:reverse}
-.af-divineheaven-overlay .dh-wing{filter:drop-shadow(0 0 4px rgba(255,239,190,.9))}
+.af-divineheaven-overlay .dh-wing{filter:drop-shadow(0 0 3px rgba(255,239,190,.82));opacity:.98}
+.af-divineheaven-overlay .dh-wing.upper{transform:translateY(-5px) scale(.98)}
+.af-divineheaven-overlay .dh-wing.mid{transform:translateY(1px) scale(.94)}
+.af-divineheaven-overlay .dh-wing.low{transform:translateY(7px) scale(.9)}
 .af-divineheaven-overlay .dh-lightning{fill:none;stroke:#fffef0;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 5;filter:url(#dhGlow);animation:dh-lightning-flash 2.7s steps(1,end) infinite}
 .af-divineheaven-overlay .dh-rune{fill:#fff0b7;font-size:7px;font-weight:900;opacity:.8;filter:url(#dhGlow);transform-origin:100px 100px;animation:dh-orbit 28s linear infinite}
 .af-divineheaven-overlay .dh-pillar{stroke:url(#dhGold);stroke-width:2;opacity:.45;filter:url(#dhGlow);animation:dh-pillar 2.4s ease-in-out infinite alternate}
@@ -806,6 +809,16 @@
 @keyframes dh-lightning-flash{0%,72%,76%,100%{opacity:0}73%,75%{opacity:1}}
 @keyframes dh-pillar{from{opacity:.18}to{opacity:.8}}
 @media(prefers-reduced-motion:reduce){.af-divineheaven-overlay,.af-divineheaven-overlay:before,.af-divineheaven-overlay:after{animation:none!important}}
+/* Divine frame layering: six wings and sacred rings stay behind the photo; crown remains above it. */
+.cyber-avatar-wrapper.has-divine-frame{isolation:isolate;overflow:visible;position:relative}
+.cyber-avatar-wrapper.has-divine-frame>.af-divineheaven-overlay{z-index:1;inset:-48%;}
+.cyber-avatar-wrapper.has-divine-frame>img{position:relative;z-index:2;display:block;border-radius:50%;object-fit:cover;}
+.cyber-avatar-wrapper.has-divine-frame:after{content:"";position:absolute;z-index:5;left:50%;top:-17%;width:28%;height:19%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(135deg,#fff9d9,#e7b34e 55%,#8e5a19);clip-path:polygon(0 35%,20% 48%,31% 0,50% 38%,69% 0,80% 48%,100% 35%,88% 100%,12% 100%);filter:drop-shadow(0 0 4px #fff0b5) drop-shadow(0 0 9px #d99a35);animation:dh-crown 3s ease-in-out infinite;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing{transform-box:fill-box;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.upper{animation:dh-wing-breathe 4.8s ease-in-out infinite;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.mid{animation:dh-wing-breathe 5.3s ease-in-out infinite reverse;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.low{animation:dh-wing-breathe 5.8s ease-in-out infinite;}
+
 
 
 
@@ -2488,7 +2501,7 @@
                 <span class="cyber-bolt-badge"><i class="fa-solid fa-bolt-lightning"></i></span>
             ` : '';
             return `
-                <span class="cyber-avatar-wrapper shrink-0 ${animAvatarClass} ${frameId === 'dragon' ? 'has-dragon-frame' : ''} ${isSpecialFrame ? 'has-special-frame' : ''}">
+                <span class="cyber-avatar-wrapper shrink-0 ${animAvatarClass} ${frameId === 'dragon' ? 'has-dragon-frame' : ''} ${frameId === 'divineheaven' ? 'has-divine-frame' : ''} ${isSpecialFrame ? 'has-special-frame' : ''}">
                     <img src="${safeSrc}" alt="頭像" class="${extraClass} ${frameClass}" ${clickAttr}>
                     ${overlays}${dragonOverlay}${specialOverlay}${customOverlay}
                 </span>
@@ -6088,7 +6101,7 @@
             {id:'builtin-pvp',category:'rules',question:'PVP 是什麼？',answer:'PVP 指玩家對玩家的互動或競技。',aliases:['玩家對玩家','pvp意思']},
             {id:'builtin-pve',category:'rules',question:'PVE 是什麼？',answer:'PVE 指玩家面對遊戲環境、怪物或系統挑戰。',aliases:['玩家對環境','pve意思']}
         ];
-        let shadowPendingQuestion = null; // 僅存在目前頁面記憶體，不寫入玩家個人資料
+        let shadowPendingQuestion = null; // 僅暫存在目前頁面；不保存個人聊天記憶
         const shadowNormalize = value => String(value||'').toLowerCase().replace(/[？?！!，,。．.、\s]/g,'').replace(/怎麼拿|去哪拿/g,'如何取得').replace(/買/g,'購買').replace(/賣/g,'出售');
         const shadowHash = value => {let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
         function shadowCategory(q){
@@ -6099,7 +6112,9 @@
             if(/力量|敏捷|防禦|規則|等級|MEG|NPC|PVP|PVE|系統|玩法/i.test(x))return 'rules';
             return 'rules';
         }
-        function shadowIsGameRelated(q){return /後室|backroom|level|關卡|地圖|怪物|實體|道具|物品|武器|裝備|耐久|力量|敏捷|防禦|MEG|NPC|PVP|PVE|遊戲|生存|交易|物資|箱子|寶箱|頭像框/i.test(String(q||''));}
+        function shadowIsGameRelated(q){return /後室|backroom|level|關卡|地圖|怪物|實體|道具|物品|武器|裝備|耐久|力量|敏捷|防禦|MEG|NPC|PVP|PVE|遊戲|生存|交易|物資|箱子|寶箱|頭像框|伺服器|玩家|商店|掉落|合成|技能|任務|BOSS/i.test(String(q||''));}
+        function shadowLooksLikeDefinitionQuestion(q){return /(.{1,32})(是什麼|是甚麼|什麼意思|甚麼意思|代表什麼|有什麼用|怎麼取得|如何取得|在哪裡|在哪)/i.test(String(q||''));}
+        function shadowExtractTerm(q){let x=String(q||'').trim().replace(/^.*?(?:你想不想要知道|你想不想知道|想不想知道|你知不知道|你知道|我想知道|想知道|請問|想問|請告訴我)/,'');const m=x.match(/^(.{1,28}?)(?:是什麼|是甚麼|什麼意思|甚麼意思|代表什麼|有什麼用|怎麼取得|如何取得|在哪裡|在哪).*$/i);return (m?.[1]||x).replace(/^(那個|這個|那|這)/,'').trim().slice(0,36)||String(q||'').slice(0,36);}
         function shadowIsGreeting(q){return /^(哈囉|哈喽|你好|嗨|hi|hello|hey|早安|午安|晚安|在嗎|你在嗎)[！!。.]?$/i.test(String(q||'').trim());}
         function shadowSimilarity(a,b){a=shadowNormalize(a);b=shadowNormalize(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length)*.94;let A=new Set(a),B=new Set(b),n=0;for(const c of A)if(B.has(c))n++;return 2*n/(A.size+B.size);}
         function shadowMatch(question, entries){let best=null,score=0;for(const item of [...shadowBuiltins,...entries]){if(!item?.answer)continue;const terms=[item.question,...(item.aliases||[]),...(item.keywords||[])];for(const term of terms){const v=shadowSimilarity(question,term);if(v>score){score=v;best=item;}}}return score>=.48?best:null;}
@@ -6114,7 +6129,7 @@
         async function shadowSaveKnowledge(question,answer){
             const category=shadowCategory(question);
             const key=shadowHash(shadowNormalize(question));
-            const entry={question:String(question).slice(0,180),answer:String(answer).slice(0,1200),category,source:'natural-conversation',contributorUid:window.currentUserUid||'unknown',createdAt:Date.now(),updatedAt:Date.now(),confirmations:1,status:'community-knowledge'};
+            const entry={question:String(question).slice(0,180),answer:String(answer).slice(0,1200),category,source:'natural-conversation',contributorUid:window.currentUserUid||'unknown',createdAt:Date.now(),updatedAt:Date.now(),confirmations:1,status:'community-unverified'};
             const node=ref(db,`shadowAI/knowledge/${category}/${key}`);
             const estimate=new Blob([JSON.stringify(entry)]).size+64;
             let reserved=false;
@@ -6139,30 +6154,39 @@
             if(document.getElementById('shadow-ai-launch'))return;
             const style=document.createElement('style');style.textContent=`#shadow-ai-launch{position:fixed;right:16px;bottom:86px;z-index:90;background:linear-gradient(135deg,#21113d,#090b19);border:1px solid #c4a3ff;color:#f5eaff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 0 18px #7c3aed88;cursor:pointer}#shadow-ai-panel{position:fixed;z-index:120;right:12px;bottom:145px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,650px);display:none;background:linear-gradient(160deg,#171126,#080b16 65%);border:1px solid #a78bfa;border-radius:18px;box-shadow:0 0 35px #6d28d988;color:#eee7ff;overflow:hidden;font-family:'Noto Sans TC',sans-serif}#shadow-ai-panel.open{display:flex;flex-direction:column}#shadow-ai-log{padding:12px;overflow:auto;min-height:170px;max-height:38vh;display:flex;flex-direction:column;gap:9px}.shadow-msg{padding:9px 11px;border-radius:12px;background:#251b3a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.shadow-msg.user{align-self:flex-end;background:#31245a}.shadow-ai-input{width:100%;background:#0c1020;border:1px solid #514078;border-radius:9px;padding:10px;color:white;font-size:13px}.shadow-ai-action{background:#6d28d9;color:white;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}`;document.head.appendChild(style);
             const launch=document.createElement('button');launch.id='shadow-ai-launch';launch.textContent='◈ 黑影 AI';launch.onclick=()=>document.getElementById('shadow-ai-panel').classList.toggle('open');
-            const panel=document.createElement('section');panel.id='shadow-ai-panel';panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">全服共享知識核心 · 100 MB</div></div><button id="shadow-ai-close" class="shadow-ai-action">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。你好，我是黑影。你可以直接聊天或詢問後室遊戲資料。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="直接跟黑影說話…"></textarea><button id="shadow-ai-ask" class="shadow-ai-action">傳送</button><div style="font-size:10px;color:#b8a9d3">日常聊天不保存；只整理有價值的遊戲知識。所有玩家共用同一套知識，不建立個人記憶。</div></div>`;
+            const panel=document.createElement('section');panel.id='shadow-ai-panel';panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">全服共享知識核心 · 100 MB</div></div><button id="shadow-ai-close" class="shadow-ai-action">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。你好，我是黑影。你可以直接聊天或詢問後室遊戲資料。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="直接跟黑影說話…"></textarea><button id="shadow-ai-ask" class="shadow-ai-action">傳送</button><div style="font-size:10px;color:#b8a9d3">日常聊天不保存；新資料標記來源並等待交叉確認。所有玩家共用知識庫，不建立個人聊天記憶。</div></div>`;
             document.body.append(launch,panel);panel.querySelector('#shadow-ai-close').onclick=()=>panel.classList.remove('open');panel.querySelector('#shadow-ai-ask').onclick=shadowAsk;panel.querySelector('#shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});
         }
         function shadowAppend(message,isUser=false){const log=document.getElementById('shadow-ai-log');if(!log)return;const div=document.createElement('div');div.className='shadow-msg'+(isUser?' user':'');div.textContent=message;log.appendChild(div);log.scrollTop=log.scrollHeight;}
         async function shadowAsk(){
             const input=document.getElementById('shadow-ai-question');const q=input?.value.trim();if(!q)return;input.value='';shadowAppend(q,true);
-            if(shadowIsGreeting(q)){shadowAppend('你好，流浪者。我在。今天想了解哪一項後室資料？');return;}
-            if(/謝謝|感謝|thx|thanks/i.test(q)){shadowAppend('不用客氣。還有其他遊戲問題，直接問我。');return;}
-            if(shadowPendingQuestion && !q.includes('?')&&!q.includes('？')&&q.length>=5&&shadowIsGameRelated(shadowPendingQuestion)){
-                const pending=shadowPendingQuestion;shadowPendingQuestion=null;
-                if(shadowIsGameRelated(q)){
-                    try{await shadowSaveKnowledge(pending,q);shadowAppend('收到。我已把這項遊戲資料整理進全服共享知識庫，其他玩家也能查詢。');}
-                    catch(e){shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'共享知識庫已達 100 MB 上限，這次先不新增資料。管理員整理容量後才能繼續學習。':'我收到你的補充，但目前 Firebase 不允許保存。請檢查 shadowAI 路徑的資料庫規則。');}
+            if(shadowIsGreeting(q)){shadowAppend('訊號收到，流浪者。我在。你想查詢哪項後室資料？');return;}
+            if(/謝謝|感謝|thx|thanks/i.test(q)){shadowAppend('不必客氣。還有遊戲資料需要查詢嗎？');return;}
+            // A pending definition can be supplied naturally in the next message; the answer itself need not contain game keywords.
+            if(shadowPendingQuestion){
+                const pending=shadowPendingQuestion;
+                if(/^(不是|沒有|算了|取消|不知道|不用了)/i.test(q)){shadowPendingQuestion=null;shadowAppend('明白，這筆資料先不收錄。');return;}
+                if(q.length>=5 && !shadowLooksLikeDefinitionQuestion(q)){
+                    shadowPendingQuestion=null;
+                    try{await shadowSaveKnowledge(pending.question,q);shadowAppend('收到。我已將這項玩家提供的資料存入全服共享知識庫，並標記為「玩家提供、尚待交叉確認」。其他玩家查詢時會知道它的資料來源；若之後有不同說法，黑影會保留差異，不會直接把未確認內容當成官方設定。');}
+                    catch(e){shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'全服知識庫已達 100 MB 上限，這次無法新增。':'我收到補充了，但 Firebase 寫入失敗。請檢查資料庫 shadowAI 路徑的讀寫規則與連線。');}
                     return;
                 }
+                shadowAppend('我還在等你補充「'+pending.term+'」的說明。你可以直接描述它的用途、取得方式或效果；若不想提供，輸入「取消」。');return;
             }
-            if(!shadowIsGameRelated(q)){
-                shadowAppend('我主要負責《後室：生存》的遊戲資料。日常聊天我也能簡單回應，但不會把這些內容保存成記憶。你想聊哪個遊戲內容？');return;
+            if(shadowIsGameRelated(q)){
+                const category=shadowCategory(q);const entries=await shadowLoadCategory(category);const found=shadowMatch(q,entries);
+                if(found){shadowAppend(found.status==='community-unverified'?'玩家提供資料（尚未交叉確認）：\n'+found.answer:found.answer);return;}
+                try{await shadowRecordUnknown(q);}catch(e){console.warn('unknown question record failed',e);}
+                shadowPendingQuestion={question:q,term:shadowExtractTerm(q)};
+                shadowAppend('這項遊戲資料我目前沒有可靠答案，不會亂猜。你知道答案嗎？可以直接告訴我，我會整理後存入全服共享知識庫，並標記為玩家提供、尚待確認。');return;
             }
-            const category=shadowCategory(q);const entries=await shadowLoadCategory(category);const found=shadowMatch(q,entries);
-            if(found){shadowAppend(found.answer);return;}
-            try{await shadowRecordUnknown(q);}catch(e){console.warn('unknown question record failed',e);}
-            shadowPendingQuestion=q;
-            shadowAppend('這個遊戲問題我目前沒有找到可靠答案，所以不會亂猜。我已記下這個未解問題；如果你知道答案，直接在下一則訊息回覆我，我會判斷是否值得加入全服知識庫。');
+            // Unknown named terms / “what is X?” questions are clarified instead of being rejected by a keyword gate.
+            if(shadowLooksLikeDefinitionQuestion(q)){
+                const term=shadowExtractTerm(q);shadowPendingQuestion={question:'遊戲資料：'+term+' 是什麼？',term};
+                shadowAppend('我目前還不認識「'+term+'」。你是指《後室：生存》遊戲裡的物品、地點、怪物或特殊名詞嗎？如果是，請直接告訴我它的意思或用途，我會判斷並整理進全服共享知識庫。');return;
+            }
+            shadowAppend('我是黑影，主要協助《後室：生存》的探索、地圖、怪物、物品和遊戲規則。一般閒聊不會被保存；如果你提到一個我不認識的遊戲名詞，我會先向你確認，而不是直接拒絕。');
         }
         shadowEnsurePanel();
         // 本功能不寫入任何玩家聊天紀錄或個人 AI 記憶；只保存全服遊戲知識與未解問題。
