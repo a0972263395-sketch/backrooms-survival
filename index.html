@@ -283,6 +283,14 @@
             animation: blackgold-frame-pulse 2s infinite ease-in-out;
         }
 
+        /* 三款新增一般商店頭像框：輕量普通特效 */
+        @keyframes avatar-frame-rose-pulse { 0%,100% { box-shadow:0 0 0 1px #4c0519,0 0 8px rgba(244,63,94,.45); } 50% { box-shadow:0 0 0 2px #fda4af,0 0 15px rgba(244,63,94,.8); } }
+        .avatar-frame-rose { border:2px solid #fb7185 !important; outline:1px solid rgba(136,19,55,.8); outline-offset:1px; animation:avatar-frame-rose-pulse 2.4s ease-in-out infinite; }
+        @keyframes avatar-frame-ocean-pulse { 0%,100% { box-shadow:0 0 0 1px #082f49,0 0 8px rgba(34,211,238,.4); } 50% { box-shadow:0 0 0 2px #67e8f9,0 0 15px rgba(6,182,212,.8); } }
+        .avatar-frame-ocean { border:2px solid #22d3ee !important; outline:1px dashed rgba(14,116,144,.9); outline-offset:2px; animation:avatar-frame-ocean-pulse 2.8s ease-in-out infinite; }
+        @keyframes avatar-frame-violet-pulse { 0%,100% { box-shadow:0 0 0 1px #2e1065,0 0 8px rgba(167,139,250,.45); } 50% { box-shadow:0 0 0 2px #c4b5fd,0 0 16px rgba(139,92,246,.85); } }
+        .avatar-frame-violet { border:2px solid #a78bfa !important; outline:1px solid rgba(91,33,182,.8); outline-offset:1px; animation:avatar-frame-violet-pulse 2.1s ease-in-out infinite; }
+
         .bubble-fx-gold {
             background: linear-gradient(135deg, rgba(69, 49, 8, 0.95), rgba(38, 26, 5, 0.95));
             border: 2px solid #fbbf24 !important;
@@ -771,7 +779,7 @@
 
 /* ===== 神聖天界頭像框：六翼天使白金神座 ===== */
 .avatar-frame-divineheaven{position:relative!important;z-index:2;border:2px solid #fff0bd!important;box-shadow:0 0 0 2px #a86c19,0 0 9px #fff5cf,0 0 22px #e5ad3d,0 0 38px rgba(255,222,143,.72)!important}
-.af-divineheaven-overlay{position:absolute;inset:-48%;z-index:1;pointer-events:none;overflow:visible;isolation:isolate;filter:drop-shadow(0 0 4px rgba(255,218,132,.72))}
+.af-divineheaven-overlay{position:absolute;inset:-48%;z-index:0;pointer-events:none;overflow:visible;isolation:isolate;filter:drop-shadow(0 0 4px rgba(255,218,132,.72))}
 .af-divineheaven-overlay svg{width:100%;height:100%;overflow:visible;display:block}
 .af-divineheaven-overlay .dh-halo{fill:none;stroke:#ffe8a6;stroke-width:1.15;opacity:.88;transform-origin:100px 100px;animation:dh-orbit 13s linear infinite}
 .af-divineheaven-overlay .dh-halo.alt{stroke:#fff9e8;stroke-dasharray:2 5;animation-duration:19s;animation-direction:reverse}
@@ -792,7 +800,9 @@
 @keyframes dh-crown{0%,100%{filter:drop-shadow(0 0 3px #f4c86d)}50%{filter:drop-shadow(0 0 11px #fff2bd)}}
 @media(prefers-reduced-motion:reduce){.af-divineheaven-overlay *{animation:none!important}}
 /* 神聖天界 2.0：多層聖環、神光柱、聖焰、雷弧與星塵；中央頭像保持清晰 */
-.af-divineheaven-overlay{inset:-52%;z-index:1;filter:drop-shadow(0 0 5px rgba(255,226,153,.72)) drop-shadow(0 0 12px rgba(255,190,72,.42))}
+.cyber-avatar-wrapper.has-divine-frame{isolation:isolate;overflow:visible}.cyber-avatar-wrapper.has-divine-frame>img{position:relative;z-index:2}.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay{z-index:1}.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay svg{overflow:visible}
+
+.af-divineheaven-overlay{inset:-52%;z-index:0;filter:drop-shadow(0 0 5px rgba(255,226,153,.72)) drop-shadow(0 0 12px rgba(255,190,72,.42))}
 .af-divineheaven-overlay:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse at 50% 8%,rgba(255,250,220,.46),transparent 34%),radial-gradient(circle,transparent 47%,rgba(255,218,125,.18) 50%,transparent 66%);animation:dh-aura-pulse 2.8s ease-in-out infinite;mix-blend-mode:screen}
 .af-divineheaven-overlay:after{content:"✦  ✧  ✦";position:absolute;left:50%;top:3%;transform:translateX(-50%);font-size:clamp(10px,2vw,18px);letter-spacing:12px;color:#fff9dc;text-shadow:0 0 8px #fff,0 0 18px #eab54e;white-space:nowrap;animation:dh-crown 2.2s ease-in-out infinite}
 .af-divineheaven-overlay .dh-halo.h3{stroke:#fffdf0;stroke-width:.8;stroke-dasharray:1 4;animation-duration:8s}
@@ -818,6 +828,15 @@
 .cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.upper{animation:dh-wing-breathe 4.8s ease-in-out infinite;}
 .cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.mid{animation:dh-wing-breathe 5.3s ease-in-out infinite reverse;}
 .cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.low{animation:dh-wing-breathe 5.8s ease-in-out infinite;}
+
+/* 修正右側三層翅膀：以頭像中心線 x=100 鏡像，並保留各層位移與縮放 */
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.right{
+  transform-box:view-box !important;
+  transform-origin:100px 100px !important;
+}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.right.upper{transform:translateY(-5px) scale(.98) scaleX(-1) !important;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.right.mid{transform:translateY(1px) scale(.94) scaleX(-1) !important;}
+.cyber-avatar-wrapper.has-divine-frame .af-divineheaven-overlay .dh-wing.right.low{transform:translateY(7px) scale(.9) scaleX(-1) !important;}
 
 
 
@@ -1008,6 +1027,12 @@
                         </button>
                         <button type="button" onclick="switchTab('pk')" id="tab-pk" class="px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] flex items-center gap-1.5 relative">
                             <i class="fa-solid fa-music text-fuchsia-300"></i><span>節奏 PK</span>
+                        </button>
+                        <button type="button" onclick="switchTab('shadow')" id="tab-shadow" class="px-3 py-1.5 rounded-lg transition-all text-violet-300 hover:text-violet-100 flex items-center gap-1.5 relative">
+                            <i class="fa-solid fa-eye"></i><span>黑影 AI</span>
+                        </button>
+                        <button type="button" onclick="switchTab('shadow-admin')" id="tab-shadow-admin" class="hidden px-3 py-1.5 rounded-lg transition-all text-amber-300 hover:text-amber-100 flex items-center gap-1.5 relative">
+                            <i class="fa-solid fa-clipboard-check"></i><span>AI 資料審核</span><span id="shadow-pending-badge" class="hidden rounded-full bg-rose-500 text-white text-[10px] px-1.5">0</span>
                         </button>
                         <button type="button" onclick="switchTab('coming-soon')" id="tab-coming-soon" class="px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] flex items-center gap-1.5">
                             <i class="fa-solid fa-person-digging text-amber-400"></i>
@@ -1460,6 +1485,32 @@
             </div>
 
             <!-- 分頁 5：黑影問答 AI 計畫說明（目前僅展示計畫，尚未啟用問答功能） -->
+            <!-- 黑影 AI：正式獨立分頁 -->
+            <section id="view-shadow" class="hidden space-y-4">
+                <div class="rounded-2xl border border-violet-400/50 bg-gradient-to-br from-[#171126] via-[#0c1020] to-[#090b16] p-4 sm:p-6 shadow-2xl">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-violet-400/20 pb-4">
+                        <div><div class="text-[10px] tracking-[.35em] text-violet-300 font-black">PROJECT SHADOW // AI CORE</div><h2 class="text-2xl sm:text-3xl font-black text-violet-100 mt-1">◈ 黑影 AI</h2><p class="text-xs text-violet-200/70 mt-1">後室遊戲知識助手 · 玩家新資料需經管理員審核</p></div>
+                        <div class="rounded-xl border border-violet-300/30 bg-black/30 px-4 py-2 text-xs text-violet-100">全服共用知識庫 <b class="text-amber-200">100 MB</b></div>
+                    </div>
+                    <div id="shadow-ai-log" class="my-4 min-h-[320px] max-h-[52vh] overflow-y-auto rounded-xl border border-violet-300/20 bg-black/35 p-3 flex flex-col gap-3">
+                        <div class="shadow-msg">訊號已連線。你好，我是黑影。你可以詢問後室遊戲資料；如果你提供新的遊戲資訊，我會整理成待審核資料，交由管理員決定是否納入全服知識庫。</div>
+                    </div>
+                    <div class="grid gap-2">
+                        <textarea id="shadow-ai-question" rows="3" class="shadow-ai-input w-full" placeholder="直接向黑影提問，或告訴黑影新的遊戲資訊……"></textarea>
+                        <div class="flex justify-end"><button id="shadow-ai-ask" type="button" class="shadow-ai-action px-6 py-3">傳送給黑影</button></div>
+                        <p class="text-[11px] text-violet-200/60">一般閒聊不會保存。玩家提供的新知識會先送交管理員審核，不會直接成為正式資料。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 管理員專用：AI 知識審核獨立分頁 -->
+            <section id="view-shadow-admin" class="hidden space-y-4">
+                <div class="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-[#211b0c] via-[#121008] to-[#090b16] p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3"><div><div class="text-[10px] tracking-[.3em] text-amber-300 font-black">ADMIN CONTROL // SHADOW DATABASE</div><h2 class="text-2xl font-black text-amber-100 mt-1">黑影 AI｜資料審核中心</h2><p class="text-xs text-amber-100/65 mt-1">管理員可編輯、同意納入，或拒絕玩家提交的資料。</p></div><span id="shadow-admin-count" class="rounded-lg bg-amber-950/60 border border-amber-400/30 px-3 py-2 text-sm text-amber-200">待審核：0</span></div>
+                    <div id="shadow-admin-list" class="mt-5 grid gap-3"><div class="rounded-xl border border-amber-400/20 bg-black/30 p-4 text-sm text-amber-100/60">正在載入待審核資料……</div></div>
+                </div>
+            </section>
+
             <div id="view-coming-soon" class="hidden">
                 <section class="backrooms-panel rounded-2xl border border-violet-400/50 min-h-[65vh] p-5 sm:p-8 relative overflow-hidden">
                     <div class="absolute inset-0 pointer-events-none opacity-30 bg-[radial-gradient(circle_at_50%_0%,rgba(124,58,237,.34),transparent_55%)]"></div>
@@ -2300,7 +2351,10 @@
             { id: 'cyber', name: '豪華賽博頭像框', cost: 0, cssClass: 'avatar-frame-cyber', badge: '1/0 二進位閃爍＋綠色雷電＋2秒破裂入場', fromLottery: true },
             { id: 'mech', name: '機械頭像框', cost: 35, cssClass: 'avatar-frame-mech', badge: '鋼鐵齒輪掃描特效', fromLottery: false },
             { id: 'hacker', name: '黑客頭像框', cost: 40, cssClass: 'avatar-frame-hacker', badge: '矩陣光波特效', fromLottery: false },
-            { id: 'blackgold', name: '黑金頭像框', cost: 50, cssClass: 'avatar-frame-blackgold', badge: '尊爵流金光暈特效', fromLottery: false }
+            { id: 'blackgold', name: '黑金頭像框', cost: 50, cssClass: 'avatar-frame-blackgold', badge: '尊爵流金光暈特效', fromLottery: false },
+            { id: 'roseglow', name: '玫瑰微光頭像框', cost: 25, cssClass: 'avatar-frame-rose', badge: '玫瑰粉柔光脈動', fromLottery: false },
+            { id: 'oceanring', name: '深海光環頭像框', cost: 30, cssClass: 'avatar-frame-ocean', badge: '海藍雙層光圈', fromLottery: false },
+            { id: 'violetpulse', name: '紫晶脈衝頭像框', cost: 35, cssClass: 'avatar-frame-violet', badge: '紫晶邊框呼吸光', fromLottery: false }
         ];
 
         const CHAT_EFFECT_SHOP = [
@@ -2595,7 +2649,7 @@
                 window.state.equippedEffect = localStorage.getItem('backrooms_equipped_effect') || '';
 
                 const parsedFrames = JSON.parse(localStorage.getItem('backrooms_owned_avatar_frames') || '[]');
-                window.state.ownedAvatarFrames = Array.isArray(parsedFrames) ? parsedFrames : [];
+                window.state.ownedAvatarFrames = Array.isArray(parsedFrames) ? [...new Set(parsedFrames.filter(x => typeof x === 'string'))] : [];
                 window.state.equippedAvatarFrame = localStorage.getItem('backrooms_equipped_avatar_frame') || '';
 
                 if (localStorage.getItem('backrooms_has_cyber_frame') === '1' && !window.state.ownedAvatarFrames.includes('cyber')) {
@@ -3189,7 +3243,12 @@
         window.buyAvatarFrame = function(frameId) {
             const frame = AVATAR_FRAMES_DB.find(f => f.id === frameId);
             if (!frame || frame.fromAdmin || frame.fromLottery || frame.fromBoss) return;
-            if (window.state.ownedAvatarFrames.includes(frameId)) { window.toggleEquipAvatarFrame(frameId); return; }
+            if (!Array.isArray(window.state.ownedAvatarFrames)) window.state.ownedAvatarFrames = [];
+            if (window.state.ownedAvatarFrames.includes(frameId)) {
+                window.showToast('你已經擁有這款頭像框，不會重複購買或扣除能量核心。', 'info');
+                renderAvatarFrameShopItems();
+                return;
+            }
             if (window.state.energyCores < frame.cost) { window.showToast(`能量核心不足（需要 ${frame.cost} 能量核心）`, 'error'); return; }
             window.state.energyCores -= frame.cost;
             window.state.ownedAvatarFrames.push(frameId);
@@ -3997,8 +4056,11 @@
 
         window.switchTab = function(tabName) {
             if (tabName !== 'chat' && window.state.chatFullscreen) window.setChatFullscreen(false);
+            if (tabName === 'shadow-admin' && !window.state.isAdmin) { window.showToast('此頁面僅限管理員使用。', 'error'); return; }
             window.state.activeTab = tabName;
-            ['calculator', 'market', 'chat', 'dm', 'pk', 'coming-soon', 'update-reserve'].forEach(t => {
+            const shadowAdminTab = document.getElementById('tab-shadow-admin');
+            if (shadowAdminTab) shadowAdminTab.classList.toggle('hidden', !window.state.isAdmin);
+            ['calculator', 'market', 'chat', 'dm', 'pk', 'shadow', 'shadow-admin', 'coming-soon', 'update-reserve'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
                 if (!view || !btn) return;
@@ -4026,6 +4088,10 @@
                 window.renderDmMessages();
             } else if (tabName === 'update-reserve') {
                 window.refreshUpdateReservationUI?.();
+            } else if (tabName === 'shadow') {
+                const input = document.getElementById('shadow-ai-question'); if (input) input.focus();
+            } else if (tabName === 'shadow-admin') {
+                shadowLoadAdminQueue();
             }
         };
 
@@ -4231,6 +4297,7 @@
         }
 
         window.updateAllUI = function() {
+            const shadowAdminTab=document.getElementById('tab-shadow-admin'); if(shadowAdminTab) shadowAdminTab.classList.toggle('hidden',!window.state?.isAdmin);
             const mySum = calculateSideSummary('my');
             const theirSum = calculateSideSummary('their');
             document.getElementById('my-total-display').textContent = window.formatValue(mySum.total);
@@ -6150,12 +6217,45 @@
                 return saved.committed;
             }catch(e){if(reserved)await runTransaction(usageRef,n=>Math.max(0,(Number(n)||0)-estimate)).catch(()=>{});throw e;}
         }
+        const shadowSubmissionsRoot = ref(db,'shadowAI/submissions');
+        async function shadowSubmitForReview(question,answer){
+            const record={question:String(question).slice(0,180),answer:String(answer).slice(0,1200),category:shadowCategory(question),status:'pending',contributorUid:window.currentUserUid||'unknown',contributorName:String(window.state?.userNickname||window.state?.nickname||'玩家').slice(0,40),submittedAt:Date.now(),reviewedAt:null,reviewedBy:null};
+            await set(push(shadowSubmissionsRoot),record);
+        }
+        let shadowAdminQueueUnsub=null;
+        function shadowEscapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        function shadowLoadAdminQueue(){
+            if(!window.state?.isAdmin){const el=document.getElementById('shadow-admin-list');if(el)el.textContent='管理員權限不足';return;}
+            if(shadowAdminQueueUnsub){shadowAdminQueueUnsub();shadowAdminQueueUnsub=null;}
+            shadowAdminQueueUnsub=onValue(shadowSubmissionsRoot,snap=>{
+                const all=snap.val()||{};const items=Object.entries(all).map(([id,v])=>({id,...v})).filter(x=>x.status==='pending').sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
+                const list=document.getElementById('shadow-admin-list'),count=document.getElementById('shadow-admin-count'),badge=document.getElementById('shadow-pending-badge');
+                if(count)count.textContent='待審核：'+items.length;if(badge){badge.textContent=items.length;badge.classList.toggle('hidden',!items.length);}
+                if(!list)return;
+                if(!items.length){list.innerHTML='<div class="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-5 text-sm text-emerald-200">目前沒有待審核資料。</div>';return;}
+                list.innerHTML=items.map(x=>`<article class="rounded-xl border border-amber-400/25 bg-black/35 p-4 space-y-3" data-shadow-review="${shadowEscapeHtml(x.id)}"><div class="flex flex-wrap justify-between gap-2 text-xs"><b class="text-amber-200">${shadowEscapeHtml(x.question||'未命名資料')}</b><span class="text-amber-100/50">${shadowEscapeHtml(x.contributorName||'玩家')} · ${new Date(x.submittedAt||Date.now()).toLocaleString()}</span></div><label class="block text-xs text-amber-100/70">問題／資料名稱<input class="shadow-review-question mt-1 w-full rounded-lg bg-[#0b0b10] border border-amber-300/20 p-2 text-sm text-white" value="${shadowEscapeHtml(x.question||'')}"></label><label class="block text-xs text-amber-100/70">管理員編輯後的正式答案<textarea class="shadow-review-answer mt-1 w-full rounded-lg bg-[#0b0b10] border border-amber-300/20 p-2 text-sm text-white" rows="4">${shadowEscapeHtml(x.answer||'')}</textarea></label><div class="flex flex-wrap gap-2"><button type="button" onclick="shadowAdminApprove('${shadowEscapeHtml(x.id)}')" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-black text-white">同意並納入系統</button><button type="button" onclick="shadowAdminReject('${shadowEscapeHtml(x.id)}')" class="rounded-lg bg-rose-900 hover:bg-rose-800 border border-rose-500/40 px-4 py-2 text-xs font-black text-white">拒絕這項資料</button></div></article>`).join('');
+            },err=>{console.error('Shadow admin queue read failed',err);const list=document.getElementById('shadow-admin-list');if(list)list.innerHTML='<div class="text-rose-300 text-sm">讀取失敗，請檢查 Firebase shadowAI/submissions 讀取權限。</div>';});
+        }
+        window.shadowAdminApprove=async function(id){
+            if(!window.state?.isAdmin)return window.showToast('管理員權限不足','error');
+            const card=document.querySelector(`[data-shadow-review="${CSS.escape(id)}"]`);if(!card)return;
+            const question=card.querySelector('.shadow-review-question')?.value.trim(),answer=card.querySelector('.shadow-review-answer')?.value.trim();if(!question||!answer)return window.showToast('資料名稱和答案都不能空白','error');
+            try{await shadowSaveKnowledge(question,answer);await update(ref(db,'shadowAI/submissions/'+id),{question,answer,status:'approved',reviewedAt:Date.now(),reviewedBy:window.currentUserUid||'admin'});window.showToast('已核准並納入全服知識庫','success');}
+            catch(e){console.error(e);window.showToast(e.message==='SHADOW_MEMORY_FULL'?'知識庫已達 100 MB 上限':'核准失敗，請檢查 Firebase 權限','error');}
+        };
+        window.shadowAdminReject=async function(id){
+            if(!window.state?.isAdmin)return window.showToast('管理員權限不足','error');
+            try{await update(ref(db,'shadowAI/submissions/'+id),{status:'rejected',reviewedAt:Date.now(),reviewedBy:window.currentUserUid||'admin'});window.showToast('已拒絕這項資料','success');}
+            catch(e){console.error(e);window.showToast('拒絕失敗，請檢查 Firebase 權限','error');}
+        };
+        onValue(shadowSubmissionsRoot,snap=>{const all=snap.val()||{};const n=Object.values(all).filter(v=>v?.status==='pending').length;const b=document.getElementById('shadow-pending-badge');if(b){b.textContent=n;b.classList.toggle('hidden',!n);}},()=>{});
+
         function shadowEnsurePanel(){
-            if(document.getElementById('shadow-ai-launch'))return;
-            const style=document.createElement('style');style.textContent=`#shadow-ai-launch{position:fixed;right:16px;bottom:86px;z-index:90;background:linear-gradient(135deg,#21113d,#090b19);border:1px solid #c4a3ff;color:#f5eaff;border-radius:999px;padding:12px 17px;font-weight:900;box-shadow:0 0 18px #7c3aed88;cursor:pointer}#shadow-ai-panel{position:fixed;z-index:120;right:12px;bottom:145px;width:min(390px,calc(100vw - 24px));max-height:min(72vh,650px);display:none;background:linear-gradient(160deg,#171126,#080b16 65%);border:1px solid #a78bfa;border-radius:18px;box-shadow:0 0 35px #6d28d988;color:#eee7ff;overflow:hidden;font-family:'Noto Sans TC',sans-serif}#shadow-ai-panel.open{display:flex;flex-direction:column}#shadow-ai-log{padding:12px;overflow:auto;min-height:170px;max-height:38vh;display:flex;flex-direction:column;gap:9px}.shadow-msg{padding:9px 11px;border-radius:12px;background:#251b3a;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.shadow-msg.user{align-self:flex-end;background:#31245a}.shadow-ai-input{width:100%;background:#0c1020;border:1px solid #514078;border-radius:9px;padding:10px;color:white;font-size:13px}.shadow-ai-action{background:#6d28d9;color:white;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:800}`;document.head.appendChild(style);
-            const launch=document.createElement('button');launch.id='shadow-ai-launch';launch.textContent='◈ 黑影 AI';launch.onclick=()=>document.getElementById('shadow-ai-panel').classList.toggle('open');
-            const panel=document.createElement('section');panel.id='shadow-ai-panel';panel.innerHTML=`<header style="padding:13px 15px;background:linear-gradient(90deg,#271448,#11182b);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #594080"><div><b style="letter-spacing:2px;color:#e9d5ff">◈ 黑影 AI</b><div style="font-size:10px;color:#b7a6d8">全服共享知識核心 · 100 MB</div></div><button id="shadow-ai-close" class="shadow-ai-action">關閉</button></header><div id="shadow-ai-log"><div class="shadow-msg">訊號已連線。你好，我是黑影。你可以直接聊天或詢問後室遊戲資料。</div></div><div style="padding:10px 12px;border-top:1px solid #392b54;display:grid;gap:8px"><textarea id="shadow-ai-question" rows="2" class="shadow-ai-input" placeholder="直接跟黑影說話…"></textarea><button id="shadow-ai-ask" class="shadow-ai-action">傳送</button><div style="font-size:10px;color:#b8a9d3">日常聊天不保存；新資料標記來源並等待交叉確認。所有玩家共用知識庫，不建立個人聊天記憶。</div></div>`;
-            document.body.append(launch,panel);panel.querySelector('#shadow-ai-close').onclick=()=>panel.classList.remove('open');panel.querySelector('#shadow-ai-ask').onclick=shadowAsk;panel.querySelector('#shadow-ai-question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});
+            // 黑影 AI 已改為上方導覽列的正式獨立分頁，不再建立右下角浮動按鈕。
+            const ask=document.getElementById('shadow-ai-ask');
+            if(ask && !ask.dataset.bound){ask.dataset.bound='1';ask.onclick=shadowAsk;}
+            const input=document.getElementById('shadow-ai-question');
+            if(input && !input.dataset.bound){input.dataset.bound='1';input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();shadowAsk();}});}
         }
         function shadowAppend(message,isUser=false){const log=document.getElementById('shadow-ai-log');if(!log)return;const div=document.createElement('div');div.className='shadow-msg'+(isUser?' user':'');div.textContent=message;log.appendChild(div);log.scrollTop=log.scrollHeight;}
         async function shadowAsk(){
@@ -6168,7 +6268,7 @@
                 if(/^(不是|沒有|算了|取消|不知道|不用了)/i.test(q)){shadowPendingQuestion=null;shadowAppend('明白，這筆資料先不收錄。');return;}
                 if(q.length>=5 && !shadowLooksLikeDefinitionQuestion(q)){
                     shadowPendingQuestion=null;
-                    try{await shadowSaveKnowledge(pending.question,q);shadowAppend('收到。我已將這項玩家提供的資料存入全服共享知識庫，並標記為「玩家提供、尚待交叉確認」。其他玩家查詢時會知道它的資料來源；若之後有不同說法，黑影會保留差異，不會直接把未確認內容當成官方設定。');}
+                    try{await shadowSubmitForReview(pending.question,q);shadowAppend('已收到。我把這項新資訊整理成審核提案，送交管理員。管理員可以先編輯內容，再決定同意納入或拒絕；審核通過前，其他玩家不會把它當成正式知識。');}
                     catch(e){shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'全服知識庫已達 100 MB 上限，這次無法新增。':'我收到補充了，但 Firebase 寫入失敗。請檢查資料庫 shadowAI 路徑的讀寫規則與連線。');}
                     return;
                 }
@@ -6179,12 +6279,12 @@
                 if(found){shadowAppend(found.status==='community-unverified'?'玩家提供資料（尚未交叉確認）：\n'+found.answer:found.answer);return;}
                 try{await shadowRecordUnknown(q);}catch(e){console.warn('unknown question record failed',e);}
                 shadowPendingQuestion={question:q,term:shadowExtractTerm(q)};
-                shadowAppend('這項遊戲資料我目前沒有可靠答案，不會亂猜。你知道答案嗎？可以直接告訴我，我會整理後存入全服共享知識庫，並標記為玩家提供、尚待確認。');return;
+                shadowAppend('這項遊戲資料我目前沒有可靠答案，不會亂猜。你知道答案嗎？可以直接告訴我，我會整理成提案送交管理員審核；管理員同意後才會納入全服知識庫。');return;
             }
             // Unknown named terms / “what is X?” questions are clarified instead of being rejected by a keyword gate.
             if(shadowLooksLikeDefinitionQuestion(q)){
                 const term=shadowExtractTerm(q);shadowPendingQuestion={question:'遊戲資料：'+term+' 是什麼？',term};
-                shadowAppend('我目前還不認識「'+term+'」。你是指《後室：生存》遊戲裡的物品、地點、怪物或特殊名詞嗎？如果是，請直接告訴我它的意思或用途，我會判斷並整理進全服共享知識庫。');return;
+                shadowAppend('我目前還不認識「'+term+'」。你是指《後室：生存》遊戲裡的物品、地點、怪物或特殊名詞嗎？如果是，請直接告訴我它的意思或用途，我會整理成資料提案，交給管理員審核後再決定是否納入。');return;
             }
             shadowAppend('我是黑影，主要協助《後室：生存》的探索、地圖、怪物、物品和遊戲規則。一般閒聊不會被保存；如果你提到一個我不認識的遊戲名詞，我會先向你確認，而不是直接拒絕。');
         }
