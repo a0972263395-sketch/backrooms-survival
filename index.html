@@ -2101,15 +2101,21 @@
             </div>
         </div>
 
-        <!-- 右上角：新手大禮包 + 丟下物品 -->
-        <div class="top-right-cluster pointer-auto">
-            <button id="btnStarterPack" class="rbx-btn starter-pack-btn" type="button">
-                <span style="pointer-events:none;">🎁</span>
-                <span id="btnStarterPackLabel" style="pointer-events:none;">新手大禮包</span>
-            </button>
-            <button id="btnDropItem" class="rbx-btn drop-btn" type="button">
-                <span style="pointer-events:none;">⬇</span>
-                <span style="pointer-events:none;">丟下物品</span>
+        <!-- 右上角操作區：原有按鈕維持同一列，商店按鈕獨立放在下一列，不覆蓋其他按鈕 -->
+        <div class="top-right-cluster pointer-auto" style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+                <button id="btnStarterPack" class="rbx-btn starter-pack-btn" type="button">
+                    <span style="pointer-events:none;">🎁</span>
+                    <span id="btnStarterPackLabel" style="pointer-events:none;">新手大禮包</span>
+                </button>
+                <button id="btnDropItem" class="rbx-btn drop-btn" type="button">
+                    <span style="pointer-events:none;">⬇</span>
+                    <span style="pointer-events:none;">丟下物品</span>
+                </button>
+            </div>
+            <button id="btnMerchantShopTop" class="rbx-btn hidden" type="button"
+                style="pointer-events:auto; padding:9px 14px; border:1.5px solid #34d399; border-radius:12px; color:#ecfdf5; background:linear-gradient(135deg,rgba(5,150,105,.97),rgba(6,95,70,.97)); box-shadow:0 5px 16px rgba(16,185,129,.28); font-size:13px; font-weight:900; white-space:nowrap;">
+                🏪 開啟商店
             </button>
         </div>
 
@@ -6199,6 +6205,7 @@
                 return;
             }
             if (target.kind === 'gold_crate') {
+                if(brWorldSync.ready&&!brWorldSync.isHost){brQueueWorldAction({kind:'openGoldCrate'});showToast('已送出開啟金箱子的全服指令。','#fde047');return;}
                 goldCrateSpawned = false;
                 sfx.adminUnlock();
                 addParticles(goldCratePos.x, goldCratePos.y, '#facc15', 26);
@@ -6232,19 +6239,25 @@
                     showToast('⚠️ 9 格物品欄已滿！', '#fb7185');
                     return;
                 }
+                const pickedFloorItem = floorItems.find(v => v.id === fi.id) || fi;
+                if (typeof brClaimFloorItem === 'function' && brMP.api && brCloudReady) {
+                    brClaimFloorItem(pickedFloorItem, emptyIdx).catch(err => {
+                        console.warn('掉落物拾取確認失敗', err);
+                        showToast('拾取未能完成，請稍後再試。', '#f87171');
+                    });
+                    return;
+                }
                 player.slots[emptyIdx] = fi.slotData;
                 player.selectedSlot = emptyIdx;
-                const pickedFloorItem = floorItems[target.index];
                 floorItems.splice(target.index, 1);
-                if (pickedFloorItem && typeof brRemoveFloorItem === 'function') brRemoveFloorItem(pickedFloorItem.id);
                 sfx.pickup();
                 showToast(`拾取【${def.name}】(${TIERS[def.tier].name})`, TIERS[def.tier].color);
-                renderInventory();
-                updateHUD();
+                renderInventory(); updateHUD(); savePersistentPlayerProfile();
                 return;
             }
             if (target.kind === 'crate') {
                 const c = target.obj;
+                if(brWorldSync.ready&&!brWorldSync.isHost){brQueueWorldAction({kind:'openCrate',crateId:c.id});showToast('正在同步箱子狀態…','#fbbf24');return;}
                 c.opened = true;
                 c.respawnTimer = 300;
                 sfx.pickup();
@@ -6555,7 +6568,10 @@
                 }
                 let bulletConsumed = false;
                 if (b.team === 'meg') {
-                    if (b.targetPlayer && player.invuln <= 0 &&
+                    if(b.targetPlayer&&b.targetUid){
+                        const rp=brMP&&brMP.players&&brMP.players[b.targetUid];
+                        if(rp&&rp.online!==false&&Math.hypot(b.x-(Number(rp.x)||0),b.y-(Number(rp.y)||0))<=18){brSendRemotePlayerDamage(b.targetUid,b.dmg,'MEG 巡邏隊射擊');bullets.splice(i,1);bulletConsumed=true;}
+                    } else if (b.targetPlayer && player.invuln <= 0 &&
                         Math.hypot(b.x - player.x, b.y - player.y) <= 16) {
                         damagePlayerDirect(b.dmg, 'MEG 巡邏隊射擊');
                         bullets.splice(i, 1);
@@ -6772,10 +6788,15 @@
                     }
 
                     const targetPlayer = !!m.hostileToPlayer;
-                    let target = null;
+                    let target = null, targetUid = '';
                     let targetDist = targetPlayer ? Math.hypot(player.x - m.x, player.y - m.y) : Infinity;
                     if (targetPlayer) {
                         target = player;
+                        for(const [uid,p] of Object.entries(brMP&&brMP.players||{})){
+                            if(uid===brMP.uid||!p||p.online===false||p.spaceId!==brSharedSpaceId()||Date.now()-(Number(p.lastSeen)||0)>15000)continue;
+                            const d=Math.hypot((Number(p.x)||0)-m.x,(Number(p.y)||0)-m.y);
+                            if(d<targetDist){targetDist=d;target={x:Number(p.x)||0,y:Number(p.y)||0,radius:12,__brRemoteUid:uid};targetUid=uid;}
+                        }
                     } else {
                         for (const candidate of monsters) {
                             if (candidate.faction === 'meg' || candidate.hp <= 0) continue;
@@ -6818,7 +6839,7 @@
                                     vy: Math.sin(shotAngle) * 760,
                                     dmg: Math.max(5, Math.round((m.weapon.damage || 12) * 0.48)),
                                     color: bulletColor, life: (m.weapon.range || 440) / 760,
-                                    heavy: false, team: 'meg', targetPlayer
+                                    heavy: false, team: 'meg', targetPlayer, targetUid
                                 });
                                 m.weaponAmmo--;
                                 m.weaponCd = Math.max(0.16, (m.weapon.cd || 0.25) * 2.1);
@@ -6857,8 +6878,14 @@
                     continue;
                 }
 
-                const inSafeBase = currentLevel === 0 && player.x >= 80 * TILE && player.y >= 27 * TILE && player.y <= 46 * TILE;
-                const playerDist = Math.hypot(player.x - m.x, player.y - m.y);
+                let playerTarget=player,playerTargetUid='';
+                let playerDist=Math.hypot(player.x-m.x,player.y-m.y);
+                for(const [uid,p] of Object.entries(brMP&&brMP.players||{})){
+                    if(uid===brMP.uid||!p||p.online===false||p.spaceId!==brSharedSpaceId()||Date.now()-(Number(p.lastSeen)||0)>15000)continue;
+                    const d=Math.hypot((Number(p.x)||0)-m.x,(Number(p.y)||0)-m.y);
+                    if(d<playerDist){playerDist=d;playerTarget={x:Number(p.x)||0,y:Number(p.y)||0,radius:12,__brRemoteUid:uid};playerTargetUid=uid;}
+                }
+                const targetInSafeBase=currentLevel===0&&playerTarget.x>=80*TILE&&playerTarget.y>=27*TILE&&playerTarget.y<=46*TILE;
                 const aggroRange = m.isBoss ? 560 : 320;
                 // 敵對實體會把附近 MEG 隊員視為有效獵物，優先追擊巡邏隊；找不到 MEG 才追玩家。
                 let megTarget = null;
@@ -6872,23 +6899,27 @@
                     }
                 }
                 const targetIsMEG = !!megTarget;
-                const target = targetIsMEG ? megTarget : player;
+                const target = targetIsMEG ? megTarget : playerTarget;
                 const dist = targetIsMEG ? megDist : playerDist;
-                const seesTarget = targetIsMEG || (!inSafeBase && (playerDist < aggroRange || m.aggroTimer > 0));
+                const seesTarget = targetIsMEG || (!targetInSafeBase && (playerDist < aggroRange || m.aggroTimer > 0));
 
                 if (m.windup > 0) {
                     m.isMoving = false;
                     m.windup -= dt;
                     if (m.windup <= 0) {
                         const currentTarget = m.attackTarget;
-                        if (currentTarget && currentTarget.faction === 'meg') {
+                        if(m.attackTargetUid){
+                            const rp=brMP&&brMP.players&&brMP.players[m.attackTargetUid];
+                            const d=rp?Math.hypot((Number(rp.x)||0)-m.x,(Number(rp.y)||0)-m.y):Infinity;
+                            if(rp&&rp.online!==false&&d<=m.reach+20)brSendRemotePlayerDamage(m.attackTargetUid,m.damage||10,`${m.name||'怪物'} 攻擊`);
+                        } else if (currentTarget && currentTarget.faction === 'meg') {
                             const stillThere = monsters.includes(currentTarget);
                             const d = stillThere ? Math.hypot(currentTarget.x - m.x, currentTarget.y - m.y) : Infinity;
                             if (stillThere && d <= m.reach + currentTarget.radius + 12) applyMonsterHitToMEG(m, currentTarget);
                         } else if (playerDist <= m.reach + 16 && player.invuln <= 0 && !isAirborne) {
                             applyMonsterHitToPlayer(m);
                         }
-                        m.attackTarget = null;
+                        m.attackTarget = null;m.attackTargetUid='';
                         m.cd = m.isBoss ? 0.85 : 1.05;
                     }
                     continue;
@@ -6901,6 +6932,7 @@
                         m.isMoving = false;
                         m.facing = rawAng;
                         m.attackTarget = targetIsMEG ? target : null;
+                        m.attackTargetUid = !targetIsMEG ? (target.__brRemoteUid||'') : '';
                         m.windup = 0.34;
                     } else if (dist > targetReach * 0.78) {
                         const step = m.speed * (m.slowTimer > 0 ? 0.52 : 1) * dt;
@@ -9812,9 +9844,18 @@
             }
 
             const interTarget = findNearestInteractable();
+            const btnMerchantShopTop = document.getElementById('btnMerchantShopTop');
+            const nearMerchantShop = !!(interTarget && interTarget.kind === 'merchant' && currentLevel === 0);
+            if (btnMerchantShopTop) {
+                btnMerchantShopTop.classList.toggle('hidden', !nearMerchantShop);
+                btnMerchantShopTop.setAttribute('aria-hidden', nearMerchantShop ? 'false' : 'true');
+            }
             const btnInter = document.getElementById('btnInteract');
             if (btnInter) {
-                if (interTarget) {
+                if (interTarget && interTarget.kind === 'merchant') {
+                    // 商人附近只顯示右上角專用商店按鈕，避免右下角再出現重複互動按鈕。
+                    btnInter.classList.add('hidden');
+                } else if (interTarget) {
                     btnInter.classList.remove('hidden');
                     if (interTarget.kind === 'to_level01') btnInter.textContent = '[E] 進入 Level 0.1 紅室';
                     else if (interTarget.kind === 'to_level1') btnInter.textContent = '[E] 進入 Level 1';
@@ -9971,6 +10012,19 @@
             if (badge && !shopModal.classList.contains('hidden')) {
                 badge.textContent = `🔄 ${Math.ceil(shopRefreshTimer)}s 後刷新 (限5件)`;
             }
+        }
+
+        const btnMerchantShopTop = document.getElementById('btnMerchantShopTop');
+        if (btnMerchantShopTop) {
+            btnMerchantShopTop.addEventListener('click', () => {
+                const target = findNearestInteractable();
+                if (currentLevel !== 0 || !target || target.kind !== 'merchant') {
+                    btnMerchantShopTop.classList.add('hidden');
+                    showToast('請靠近基地物資商人才能開啟商店。', '#fbbf24');
+                    return;
+                }
+                openMerchantShop();
+            });
         }
 
         function openMerchantShop() {
@@ -12138,7 +12192,7 @@
         // 三個區域使用同一個全服世界；不建立個人副本或私人房間。
         const BR_SHARED_WORLD_ID = 'backrooms-global-world-v1';
         function brSharedSpaceId(level=currentLevel){const n=Number(level);return n===0.1?'level-0-1':(n===1?'level-1':'level-0');}
-        const brMP = { api:null, uid:'', name:'探索者', players:{}, lastSend:0, overlay:null, prompt:null, adminPanel:null, worldId:BR_SHARED_WORLD_ID };
+        const brMP = { api:null, uid:'', name:'探索者', players:{}, smoothPlayers:{}, lastSend:0, overlay:null, prompt:null, adminPanel:null, worldId:BR_SHARED_WORLD_ID };
         // 玩家背包、積分、角色與基地儲藏箱以網站現有 Firebase UID 保存於伺服器端。
         // 每次強制存檔都排入佇列，避免前一次寫入尚未完成時遺失死亡／存取儲藏箱的最新狀態。
         let brCloudReady=false, brCloudLastWrite=0, brCloudWriteChain=Promise.resolve();
@@ -12241,6 +12295,7 @@
                 const next=[];
                 for(const [id,v] of Object.entries(raw||{})){
                     if(!v||!v.slotData||!ITEMS[v.slotData.itemId])continue;
+                    if(v.claimedBy && Number(v.claimExpiresAt)>now)continue;
                     const remain=(Number(v.despawnAt)||0)-now;
                     if(remain<=0){brMP.api.remove(brRef(brDroppedItemsPath(space)+'/'+id)).catch(()=>{});continue;}
                     next.push({id,slotData:v.slotData,x:Number(v.x)||0,y:Number(v.y)||0,despawnTimer:remain/1000,despawnAt:Number(v.despawnAt),bob:0});
@@ -12262,23 +12317,29 @@
         function brCreateControls(){
             if(!brMP.prompt){brMP.prompt=document.createElement('button');brMP.prompt.textContent='🛒 開啟基地商店';brMP.prompt.style.cssText='display:none;position:fixed;z-index:9998;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:16px 26px;border-radius:16px;background:linear-gradient(120deg,#78350f,#d97706);border:3px solid #fde047;color:white;font-size:16px;font-weight:1000;box-shadow:0 0 0 4px #fbbf2433,0 10px 32px #000b;touch-action:manipulation';brMP.prompt.onclick=()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗，請重新嘗試。','#f87171');}};document.body.appendChild(brMP.prompt);}
             // Level 0 固定商店入口：不再依賴角色座標、NPC 碰撞點或互動鍵是否觸發。
-            if(!brMP.shopQuickBtn){brMP.shopQuickBtn=document.createElement('button');brMP.shopQuickBtn.type='button';brMP.shopQuickBtn.textContent='🛒 商店';brMP.shopQuickBtn.style.cssText='display:none;position:fixed;right:16px;top:calc(66px + env(safe-area-inset-top));z-index:10001;padding:11px 17px;border-radius:13px;background:linear-gradient(135deg,#047857,#10b981);border:2px solid #a7f3d0;color:#fff;font-size:15px;font-weight:1000;box-shadow:0 5px 18px #0008;touch-action:manipulation;pointer-events:auto';brMP.shopQuickBtn.addEventListener('click',()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}});document.body.appendChild(brMP.shopQuickBtn);}
+            if(!brMP.shopQuickBtn){brMP.shopQuickBtn=document.createElement('button');brMP.shopQuickBtn.type='button';brMP.shopQuickBtn.textContent='🛒 商店';brMP.shopQuickBtn.style.cssText='display:none;position:fixed;right:18px;top:calc(82px + env(safe-area-inset-top));z-index:10001;padding:11px 17px;border-radius:13px;background:linear-gradient(135deg,#047857,#10b981);border:2px solid #a7f3d0;color:#fff;font-size:15px;font-weight:1000;box-shadow:0 5px 18px #0008;touch-action:manipulation;pointer-events:auto';brMP.shopQuickBtn.addEventListener('click',()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}});document.body.appendChild(brMP.shopQuickBtn);}
             if(!brMP.overlay){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;document.body.appendChild(c);brMP.overlay=c;}
-            if(brIsAdmin()&&!brMP.adminPanel){const box=document.createElement('div');box.style.cssText='position:fixed;right:10px;top:10px;z-index:9997;max-width:min(300px,85vw);background:#101827ed;border:1px solid #fbbf24;border-radius:12px;padding:9px;color:#fff;font:12px sans-serif;max-height:45vh;overflow:auto';box.innerHTML='<div style="font-weight:900;color:#fde68a;margin-bottom:6px">管理員｜線上玩家傳送</div><button id="br-mp-refresh" style="padding:5px 8px;background:#475569;border-radius:6px;margin-bottom:6px">刷新名單</button><div id="br-mp-list">載入中…</div>';document.body.appendChild(box);brMP.adminPanel=box;box.querySelector('#br-mp-refresh').onclick=brRenderAdminList;}
+            if(brIsAdmin()&&!brMP.adminPanel){const pd=brParent(),modal=pd&&pd.document&&pd.document.getElementById('admin-modal'),host=modal&&(modal.querySelector('.space-y-4')||modal.firstElementChild);if(host){let box=pd.document.getElementById('br-mp-admin-section');if(!box){box=pd.document.createElement('section');box.id='br-mp-admin-section';if(host)host.style.maxWidth='min(680px,96vw)';box.style.cssText='margin-top:12px;padding:12px;background:#101827;border:1px solid #fbbf24;border-radius:12px;color:#fff;font:12px sans-serif;max-height:38vh;overflow:auto';box.innerHTML='<div style="font-weight:900;color:#fde68a;margin-bottom:8px">🌐 多人管理｜線上玩家傳送</div><button id="br-mp-refresh" type="button" style="padding:7px 10px;background:#475569;border-radius:6px;margin-bottom:8px">刷新玩家名單</button><div id="br-mp-list">載入中…</div>';host.appendChild(box);}brMP.adminPanel=box;box.querySelector('#br-mp-refresh').onclick=brRenderAdminList;}}
         }
         function brRenderAdminList(){const el=brMP.adminPanel&&brMP.adminPanel.querySelector('#br-mp-list');if(!el)return;const entries=Object.entries(brMP.players).filter(([id,p])=>id!==brMP.uid&&p&&p.online!==false);if(!entries.length){el.textContent='目前沒有其他在線玩家';return;}el.innerHTML=entries.map(([id,p])=>`<div style="display:flex;gap:5px;align-items:center;margin:5px 0;padding:5px;background:#1e293b;border-radius:7px"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${String(p.name||'玩家').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><button data-go="${id}" style="background:#92400e;padding:5px 7px;border-radius:5px">傳送到他旁邊</button><button data-bring="${id}" style="background:#1d4ed8;padding:5px 7px;border-radius:5px">召到我旁</button></div>`).join('');el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>brSendTeleport(b.dataset.go,'goto'));el.querySelectorAll('[data-bring]').forEach(b=>b.onclick=()=>brSendTeleport(b.dataset.bring,'bring'));}
         async function brSendTeleport(target,mode){if(!brIsAdmin()||!brMP.api)return;try{const recipient=mode==='goto'?brMP.uid:target;const payload=mode==='goto'?{mode,targetUid:target,by:brMP.uid,byName:brMP.name,at:Date.now()}:{mode,level:currentLevel,x:player.x,y:player.y,by:brMP.uid,byName:brMP.name,at:Date.now()};await brMP.api.set(brRef('gameWorld/teleportCommands/'+recipient),payload);showToast(mode==='goto'?'管理員將傳送到該玩家旁邊':'已要求該玩家傳送到你身旁','#fbbf24');}catch(e){showToast('傳送指令未能寫入 Firebase，請檢查資料庫權限。','#f87171');}}
         async function brStartMultiplayer(){
             if(!brInitFirebase())return;
+            if(brMP.started)return;
+            brMP.started=true;
             try{
                 const me=brRef('gameWorld/players/'+brMP.uid);
                 await brMP.api.update(me,{name:brMP.name,online:true,worldId:BR_SHARED_WORLD_ID,spaceId:brSharedSpaceId(),level:Number(currentLevel)||0,x:player.x||0,y:player.y||0,lastSeen:Date.now()});
                 await brLoadCloudProfile();
                 brEnsureDroppedItemSync();
+                brListenWorldFx();
+                brBindWorldSpace();
+                brApplyRewardEvents();
+                brApplyPlayerDamageEvents();
                 brMP.api.onValue(brRef('gameWorld/players'),snap=>{brMP.players=snap.val()||{};if(brMP.adminPanel)brRenderAdminList();});
                 brMP.api.onValue(brRef('gameWorld/teleportCommands/'+brMP.uid),async snap=>{const cmd=snap.val();if(!cmd||!cmd.at||cmd.at<= (window.__brLastTeleport||0))return;window.__brLastTeleport=cmd.at;try{if(cmd.mode==='bring'){if(!brIsAdmin()&&cmd.by!==brMP.uid){currentLevel=Number(cmd.level)||0;player.x=Number(cmd.x)||player.x;player.y=Number(cmd.y)||player.y;}}else if(cmd.mode==='goto'){const dest=brMP.players[cmd.targetUid];if(dest){currentLevel=Number(dest.level)||0;player.x=(Number(dest.x)||player.x)+42;player.y=(Number(dest.y)||player.y)+42;}}showToast('管理員傳送指令已收到','#fbbf24');}catch(e){} });
                 if(brMP.api.onDisconnect)brMP.api.onDisconnect(me).update({online:false,lastSeen:Date.now()});
-            }catch(e){console.warn('Firebase multiplayer init failed',e);}
+            }catch(e){brMP.started=false;console.warn('Firebase multiplayer init failed',e);}
         }
         window.addEventListener('pagehide',()=>{brSaveCloudProfile(true);});
         window.addEventListener('beforeunload',()=>{brSaveCloudProfile(true);});
@@ -12286,15 +12347,36 @@
             if(!brMP.api||!brMP.uid)return;
             const now=Date.now();
             if(brCloudReady&&brCurrentDropSpace!==brSharedSpaceId())brEnsureDroppedItemSync();
-            if(now-brMP.lastSend<180)return;brMP.lastSend=now;
-            brMP.api.update(brRef('gameWorld/players/'+brMP.uid),{name:brMP.name,online:true,worldId:BR_SHARED_WORLD_ID,spaceId:brSharedSpaceId(),level:Number(currentLevel)||0,x:Math.round(player.x),y:Math.round(player.y),lastSeen:now}).catch(()=>{});
+            if(now-brMP.lastSend<100)return;brMP.lastSend=now;
+            const held=getHeldItem();
+            const state={name:String(player.name||brMP.name||'探索者').slice(0,24),online:true,worldId:BR_SHARED_WORLD_ID,spaceId:brSharedSpaceId(),level:Number(currentLevel)||0,x:Number(player.x)||0,y:Number(player.y)||0,facing:Number(player.facing)||0,hp:Number(player.hp)||0,maxHp:Number(player.maxHp)||100,moving:!!(player.vx||player.vy),swingTimer:Number(player.swingTimer)||0,swingAngle:Number(player.swingAngle)||0,muzzleFlash:Number(player.muzzleFlash)||0,heldItemId:held&&held.id||'',blocking:!!player.blocking,mechaActive:!!player.mechaActive,skySlashCharging:!!player.skySlashCharging,brushSkillPhase:String(player.brushSkillPhase||'none'),mechaEnergy:Number(player.mechaEnergy)||0,isAugmented:!!player.isAugmented,avatarParts:player.avatarParts||{},avatarPartSizes:player.avatarPartSizes||{},updatedAt:now,lastSeen:now};
+            brMP.api.update(brRef('gameWorld/players/'+brMP.uid),state).catch(()=>{});
         }
         function brDrawRemotePlayers(){
             const c=brMP.overlay;if(!c)return;const dpr=window.devicePixelRatio||1,w=innerWidth,h=innerHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.save();g.scale(dpr,dpr);
-            const gameCanvas=document.getElementById('gameCanvas');if(!gameCanvas){g.restore();return;}const rect=gameCanvas.getBoundingClientRect();const camX=player.x-viewW/2,camY=player.y-viewH/2;
-            for(const [id,p] of Object.entries(brMP.players)){if(id===brMP.uid||!p||p.online===false)continue;const sameWorld=!p.worldId||p.worldId===BR_SHARED_WORLD_ID;const sameSpace=p.spaceId? p.spaceId===brSharedSpaceId():Number(p.level)===Number(currentLevel);if(!sameWorld||!sameSpace)continue;const x=rect.left+(Number(p.x)-camX)*(rect.width/viewW),y=rect.top+(Number(p.y)-camY)*(rect.height/viewH);if(x<rect.left-30||x>rect.right+30||y<rect.top-50||y>rect.bottom+20)continue;g.fillStyle='#0009';g.beginPath();g.ellipse(x,y+7,11,4,0,0,Math.PI*2);g.fill();g.fillStyle='#38bdf8';g.fillRect(x-8,y-16,16,22);g.fillStyle='#fde68a';g.beginPath();g.arc(x,y-22,8,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(String(p.name||'玩家').slice(0,14),x,y-36);}
+            const gameCanvas=document.getElementById('gameCanvas');if(!gameCanvas){g.restore();return;}const rect=gameCanvas.getBoundingClientRect();const camX=player.x-viewW/2,camY=player.y-viewH/2;const now=performance.now();
+            for(const [id,p] of Object.entries(brMP.players)){if(id===brMP.uid||!p||p.online===false)continue;const sameWorld=!p.worldId||p.worldId===BR_SHARED_WORLD_ID;const sameSpace=p.spaceId?p.spaceId===brSharedSpaceId():Number(p.level)===Number(currentLevel);if(!sameWorld||!sameSpace)continue;
+                let sm=brMP.smoothPlayers[id];if(!sm)sm=brMP.smoothPlayers[id]={x:Number(p.x)||0,y:Number(p.y)||0,facing:Number(p.facing)||0,targetX:Number(p.x)||0,targetY:Number(p.y)||0,lastSeen:Number(p.updatedAt)||now};
+                const tx=Number(p.x)||0,ty=Number(p.y)||0;if(Math.abs(tx-sm.targetX)>0.5||Math.abs(ty-sm.targetY)>0.5){sm.targetX=tx;sm.targetY=ty;sm.lastSeen=now;}
+                const blend=1-Math.exp(-Math.min(0.05,1/60)*13);sm.x+=(sm.targetX-sm.x)*blend;sm.y+=(sm.targetY-sm.y)*blend;sm.facing=Number(p.facing)||0;
+                const x=rect.left+(sm.x-camX)*(rect.width/viewW),y=rect.top+(sm.y-camY)*(rect.height/viewH);if(x<rect.left-40||x>rect.right+40||y<rect.top-55||y>rect.bottom+25)continue;
+                g.save();g.translate(x,y);g.fillStyle='#0009';g.beginPath();g.ellipse(0,7,12,4,0,0,Math.PI*2);g.fill();
+                // 遠端玩家以與本機角色相同的比例繪製人形，並疊加其獨立自訂部位圖層。
+                g.fillStyle=p.isAugmented?'#a855f7':'#2563eb';g.fillRect(-10,-13,20,21);g.fillStyle='#f1c7a2';g.beginPath();g.arc(0,-23,8,0,Math.PI*2);g.fill();
+                g.fillStyle='#334155';g.fillRect(-10,7,8,12);g.fillRect(2,7,8,12);g.fillStyle='#1e40af';g.fillRect(-18,-11,7,18);g.fillRect(11,-11,7,18);
+                const dims={leftLeg:[-12,6,10,18],rightLeg:[2,6,10,18],leftArm:[-20,-9,9,22],rightArm:[11,-9,9,22],body:[-12,-10,24,20],head:[-10,-29,20,19]};
+                for(const part of ['leftLeg','rightLeg','leftArm','rightArm','body','head']){const src=p.avatarParts&&p.avatarParts[part];if(!src)continue;let im=brRemoteAvatarImages[src];if(!im){im=new Image();brRemoteAvatarImages[src]=im;im.src=src;}if(!im.complete||!im.naturalWidth)continue;const d=dims[part],sc=Math.max(.45,Math.min(1.8,Number(p.avatarPartSizes&&p.avatarPartSizes[part])||1)),dw=d[2]*sc,dh=d[3]*sc;g.drawImage(im,d[0]+(d[2]-dw)/2,d[1]+(d[3]-dh)/2,dw,dh);}
+                if(p.mechaActive||p.skySlashCharging){g.strokeStyle=p.mechaActive?'#f97316':'#dc2626';g.lineWidth=2;g.globalAlpha=.8;g.beginPath();g.arc(0,-7,25+Math.sin(now/75)*3,0,Math.PI*2);g.stroke();g.globalAlpha=1;}
+                if(p.heldItemId){const wi=ITEMS[p.heldItemId];g.save();g.rotate(Number(p.facing)||0);g.fillStyle=wi&&wi.color||'#cbd5e1';g.fillRect(9,-3,wi&&wi.type==='ranged'?18:22,5);if(p.muzzleFlash>0){g.fillStyle='#fde047';g.beginPath();g.arc(29,0,5+Math.random()*2,0,Math.PI*2);g.fill();}g.restore();}
+                if(Number(p.swingTimer)>0){g.strokeStyle='#fbbf24';g.lineWidth=3;g.beginPath();g.arc(0,-5,29,(Number(p.swingAngle)||0)-.8,(Number(p.swingAngle)||0)+.8);g.stroke();}
+                g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(String(p.name||'玩家').slice(0,14),0,-38);
+                if(Number.isFinite(Number(p.hp))){g.fillStyle='#450a0a';g.fillRect(-15,-47,30,4);g.fillStyle='#22c55e';g.fillRect(-15,-47,30*Math.max(0,Math.min(1,(Number(p.hp)||0)/(Number(p.maxHp)||100))),4);}g.restore();
+            }
+            brDrawWorldFx(g,rect,camX,camY);
+            for(const id of Object.keys(brMP.smoothPlayers))if(!brMP.players[id]||brMP.players[id].online===false)delete brMP.smoothPlayers[id];
             g.restore();
         }
+        const brRemoteAvatarImages=Object.create(null);
         function brUpdateMerchantPrompt(){
             if(!brMP.prompt)return;
             const shop=document.getElementById('shopModal'),storage=document.getElementById('storageModal');
@@ -12304,9 +12386,416 @@
             const near=nearShop||nearStorage;
             brMP.prompt.textContent=nearShop?'🛒 開啟基地商店': '📦 開啟基地儲藏箱';
             brMP.prompt.onclick=()=>{try{if(nearShop)openMerchantShop();else if(nearStorage)openStorageModal();}catch(e){console.error('[設施開啟失敗]',e);showToast('設施目前無法開啟：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}};
-            brMP.prompt.style.display=near&&!modalOpen?'block':'none';
-            if(brMP.shopQuickBtn)brMP.shopQuickBtn.style.display=(currentLevel===0&&!modalOpen)?'block':'none';
+            brMP.prompt.style.display=nearStorage&&!nearShop&&!modalOpen?'block':'none';
+            if(brMP.shopQuickBtn)brMP.shopQuickBtn.style.display=(nearShop&&!modalOpen)?'block':'none';
         }
+        // ===== Firebase 全服世界狀態融合層（沿用既有資料庫，不建立新專案） =====
+        // 使用短租約選出一個客戶端世界主持者，避免每個玩家各自覆寫怪物狀態。
+        // 這是 Firebase 即時資料庫上的客戶端同步協定，不等同 Cloud Functions 伺服器權威。
+        const brWorldSync = {
+            instance: 'tab_' + Math.random().toString(36).slice(2) + Date.now().toString(36),
+            space: '', isHost: false, ready: false, leaseAt: 0, lastClaim: 0,
+            lastSnapshot: 0, lastWrite: 0, snapshotUnsub: null, actionUnsub: null,
+            actionSeen: new Set(), rewardSeen: new Set(), rewardUnsub: null,
+            pendingApply: null, startedAt: 0, lastTick: 0
+        };
+        function brWorldPath(space=brSharedSpaceId()){return 'gameWorld/worldState/'+space;}
+        function brAuthorityPath(space=brSharedSpaceId()){return 'gameWorld/worldAuthority/'+space;}
+        function brActionPath(space=brSharedSpaceId()){return 'gameWorld/worldActions/'+space;}
+        function brRewardPath(uid=brMP.uid){return 'gameWorld/worldRewards/'+uid;}
+        function brJsonClone(v){try{return JSON.parse(JSON.stringify(v));}catch(e){return null;}}
+        function brEnsureMonsterIds(){
+            for(const m of monsters){if(m&&!m.__brId)m.__brId='m_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);}
+        }
+        function brSnapshotMonsters(){
+            brEnsureMonsterIds();
+            return monsters.map(m=>{
+                const out={};
+                for(const [k,v] of Object.entries(m||{})){
+                    if(k==='attackTarget'||typeof v==='function')continue;
+                    if(v&&typeof v==='object'){try{out[k]=JSON.parse(JSON.stringify(v));}catch(e){}}
+                    else out[k]=v;
+                }
+                if(m&&m.attackTarget&&m.attackTarget.__brId)out.attackTargetId=m.attackTarget.__brId;
+                return out;
+            });
+        }
+        async function brClaimFloorItem(item, slotIndex){
+            if(!item||!item.id||!brMP.api||!brMP.uid)return false;
+            const path=brDroppedItemsPath(brSharedSpaceId())+'/'+item.id;
+            const itemRef=brRef(path), now=Date.now();
+            const result=await brMP.api.runTransaction(itemRef,current=>{
+                if(!current||!current.slotData)return;
+                if(current.claimedBy && Number(current.claimExpiresAt)>now)return;
+                if(Number(current.despawnAt)>0 && Number(current.despawnAt)<=now)return;
+                return {...current,claimedBy:brMP.uid,claimedAt:now,claimExpiresAt:now+15000};
+            });
+            if(!result||!result.committed){showToast('這件物品已被其他玩家拾取，或已經消失。','#fbbf24');return false;}
+            const claimed=result.snapshot&&result.snapshot.val?result.snapshot.val():null;
+            const slot=claimed&&claimed.slotData;
+            if(!slot||!ITEMS[slot.itemId]){await brMP.api.remove(itemRef);return false;}
+            const def=ITEMS[slot.itemId];
+            if(getTotalWeight()+def.weight>5.001||player.slots[slotIndex]!==null){
+                // 取物前再次檢查容量；若不符合，解除短暫佔用，讓其他玩家仍可拾取。
+                await brMP.api.update(itemRef,{claimedBy:null,claimedAt:null,claimExpiresAt:0});
+                showToast('背包空間已變動，無法拾取。','#fbbf24');return false;
+            }
+            player.slots[slotIndex]=slot;player.selectedSlot=slotIndex;
+            floorItems=floorItems.filter(v=>v.id!==item.id);
+            await brMP.api.remove(itemRef);
+            sfx.pickup();showToast(`拾取【${def.name}】(${TIERS[def.tier].name})`,TIERS[def.tier].color);
+            renderInventory();updateHUD();savePersistentPlayerProfile();return true;
+        }
+        async function brAcquireWorldHost(){
+            if(!brMP.api||!brMP.uid)return false;
+            const space=brSharedSpaceId(), now=Date.now();
+            if(now-brWorldSync.lastClaim<1800 && brWorldSync.space===space)return brWorldSync.isHost;
+            brWorldSync.lastClaim=now;brWorldSync.space=space;
+            try{
+                const r=await brMP.api.runTransaction(brRef(brAuthorityPath(space)),cur=>{
+                    if(!cur || !cur.uid || Number(cur.leaseUntil)<now || (cur.uid===brMP.uid&&cur.instance===brWorldSync.instance))
+                        return {uid:brMP.uid,instance:brWorldSync.instance,leaseUntil:now+6000,updatedAt:now};
+                    return;
+                });
+                const v=r&&r.snapshot&&r.snapshot.val?r.snapshot.val():null;
+                const wasHost=brWorldSync.isHost;
+                brWorldSync.isHost=!!(r&&r.committed&&v&&v.uid===brMP.uid&&v.instance===brWorldSync.instance);
+                if(brWorldSync.isHost&&!wasHost){brWorldSync.startedAt=now;brWorldSync.actionSeen.clear();}
+            }catch(e){console.warn('世界主持權租約更新失敗',e);brWorldSync.isHost=false;}
+            return brWorldSync.isHost;
+        }
+        function brApplyWorldSnapshot(data){
+            if(!data||!Array.isArray(data.monsters))return;
+            const age=Date.now()-(Number(data.updatedAt)||0);if(age>10000)return;
+            if(brWorldSync.isHost)return;
+            const incoming=brJsonClone(data.monsters)||[];
+            monsters=incoming;
+            for(const m of monsters){if(m&&m.attackTargetId)m.attackTarget=monsters.find(q=>q&&q.__brId===m.attackTargetId)||null;}
+            if(Array.isArray(data.crates))crates=brJsonClone(data.crates)||crates;
+            if(Number.isFinite(Number(data.megSpawnTimer)))megSpawnTimer=Number(data.megSpawnTimer);
+            if(Number.isFinite(Number(data.warehouseSpawnTimer)))warehouseSpawnTimer=Number(data.warehouseSpawnTimer);
+            if(typeof data.shutterState==='string')shutterState=data.shutterState;
+            if(Number.isFinite(Number(data.shutterOpenTimer)))shutterOpenTimer=Number(data.shutterOpenTimer);
+            if(Number.isFinite(Number(data.shutterCooldownTimer)))shutterCooldownTimer=Number(data.shutterCooldownTimer);
+            if(Number.isFinite(Number(data.goldCrateRespawnTimer)))goldCrateRespawnTimer=Number(data.goldCrateRespawnTimer);
+            if(typeof data.goldCrateSpawned==='boolean')goldCrateSpawned=data.goldCrateSpawned;
+            brWorldSync.lastSnapshot=Number(data.updatedAt)||Date.now();
+        }
+        function brBindWorldSpace(){
+            const space=brSharedSpaceId();if(!brMP.api||brWorldSync.space===space&&brWorldSync.snapshotUnsub)return;
+            if(typeof brWorldSync.snapshotUnsub==='function')try{brWorldSync.snapshotUnsub();}catch(e){}
+            if(typeof brWorldSync.actionUnsub==='function')try{brWorldSync.actionUnsub();}catch(e){}
+            brWorldSync.space=space;brWorldSync.isHost=false;brWorldSync.ready=false;brWorldSync.startedAt=Date.now();
+            const snapRef=brRef(brWorldPath(space));
+            brWorldSync.snapshotUnsub=brMP.api.onValue(snapRef,snap=>{
+                const val=snap&&snap.val?snap.val():null;
+                if(val){const data=val.monsters?val:Object.values(val).filter(Boolean).sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0))[0];brApplyWorldSnapshot(data);}
+            });
+            const actRef=brRef(brActionPath(space));
+            const actQuery=brMP.api.query&&brMP.api.limitToLast?brMP.api.query(actRef,brMP.api.limitToLast(200)):actRef;
+            brWorldSync.actionUnsub=brMP.api.onValue(actQuery,snap=>{
+                if(!brWorldSync.isHost)return;
+                const all=snap&&snap.val?snap.val():{};
+                for(const [id,a] of Object.entries(all||{})){
+                    if(brWorldSync.actionSeen.has(id)||!a||Number(a.at)<brWorldSync.startedAt)continue;
+                    brWorldSync.actionSeen.add(id);brProcessWorldAction(id,a);
+                }
+                if(brWorldSync.actionSeen.size>1000)brWorldSync.actionSeen=new Set(Array.from(brWorldSync.actionSeen).slice(-500));
+            });
+            brWorldSync.ready=true;
+        }
+        async function brQueueWorldAction(action){
+            if(!brMP.api||!brMP.uid)return false;
+            try{const r=brMP.api.push(brRef(brActionPath()));await brMP.api.set(r,{...action,by:brMP.uid,at:Date.now()});return true;}
+            catch(e){console.warn('全服操作傳送失敗',e);return false;}
+        }
+        async function brProcessWorldAction(id,a){
+            if(!brWorldSync.isHost||!a)return;
+            try{
+                if(a.kind==='damageMonster'){
+                    brEnsureMonsterIds();const idx=monsters.findIndex(m=>m&&m.__brId===a.monsterId);if(idx<0)return;
+                    const target=monsters[idx],before=Number(target.hp)||0,wasBoss=!!target.isBoss,gain=Number(target.rewardValue)||15,x=Number(target.x)||0,y=Number(target.y)||0;
+                    brOriginalDamageMonster(idx,Math.max(1,Number(a.damage)||1),Number(a.angle)||0,'otherPlayer');
+                    if(before>0 && (!monsters.some(m=>m&&m.__brId===a.monsterId))){
+                        if(target.faction!=='meg'){
+                            const points=target.type==='reasional_boss'?10000:(wasBoss?10000:gain);
+                            const exp=target.type==='reasional_boss'?100000:points;
+                            const rr=brMP.api.push(brRef(brRewardPath(a.by)));
+                            await brMP.api.set(rr,{id:rr.key,points,exp,boss:wasBoss||target.type==='reasional_boss',monsterName:target.name||'怪物',at:Date.now()});
+                        }
+                        brPublishWorldFx('death',{x,y,color:wasBoss?'#c084fc':'#f97316',label:'擊倒'});
+                    }else brPublishWorldFx('hit',{x:Number(target.x)||x,y:Number(target.y)||y,color:wasBoss?'#c084fc':'#fb7185',label:'命中'});
+                }else if(a.kind==='summonMEG'){
+                    brOriginalSpawnMEGSquadRef(true);
+                }else if(a.kind==='warehouseWave'){
+                    brOriginalSpawnWarehouseWave(Math.max(1,Math.min(30,Number(a.count)||1)));
+                }else if(a.kind==='megHit'){
+                    brEnsureMonsterIds();const source=monsters.find(m=>m&&m.__brId===a.sourceId),target=monsters.find(m=>m&&m.__brId===a.targetId);
+                    if(source&&target)brOriginalApplyMonsterHitToMEG(source,target);
+                }else if(a.kind==='hyperBeam'){
+                    const sx=Number(a.x)||0,sy=Number(a.y)||0,angle=Number(a.angle)||0,dx=Math.cos(angle),dy=Math.sin(angle),length=2400,width=58;
+                    brEnsureMonsterIds();
+                    for(let i=monsters.length-1;i>=0;i--){const m=monsters[i],rx=m.x-sx,ry=m.y-sy,along=rx*dx+ry*dy,perp=Math.abs(-rx*dy+ry*dx);
+                        if(along>=-30&&along<=length&&perp<=width+(m.radius||15)){const before=Number(m.hp)||1,wasBoss=!!m.isBoss,idm=m.__brId,name=m.name||'怪物',faction=m.faction,bx=m.x,by=m.y; brOriginalDamageMonster(i,Math.max(999999,before*4),angle,'otherPlayer');
+                            if(!monsters.some(q=>q&&q.__brId===idm)&&faction!=='meg'){const points=m.type==='reasional_boss'?10000:(wasBoss?10000:(Number(m.rewardValue)||15)),exp=m.type==='reasional_boss'?100000:points;const rr=brMP.api.push(brRef(brRewardPath(a.by)));await brMP.api.set(rr,{id:rr.key,points,exp,boss:wasBoss||m.type==='reasional_boss',monsterName:name,at:Date.now()});}
+                        }
+                    }
+                    brPublishWorldFx('skill',{x:sx,y:sy,angle,color:'#facc15',size:120,label:'毀滅光束'});
+                }else if(a.kind==='openCrate'){
+                    const c=crates.find(v=>String(v.id)===String(a.crateId));
+                    if(c&&!c.opened){c.opened=true;c.respawnTimer=300;const itemId=rollSingleLootForTier(c.tier);spawnFloorItem(itemId,c.x,c.y,300);brPublishWorldFx('hit',{x:c.x,y:c.y,color:TIERS[c.tier].color,label:'箱子已開啟'});}
+                }else if(a.kind==='openGoldCrate'){
+                    if(goldCrateSpawned){goldCrateSpawned=false;const goldWeapons=['saiga12','ash12','katana','svd','guan300'];const chosen=goldWeapons[Math.floor(Math.random()*goldWeapons.length)];spawnFloorItem(chosen,goldCratePos.x,goldCratePos.y,300);brPublishWorldFx('skill',{x:goldCratePos.x,y:goldCratePos.y,color:'#facc15',size:50,label:'金箱開啟'});}
+                }else if(a.kind==='adminSummonMonster'){
+                    const n=Math.max(1,Math.min(20,Number(a.count)||1));
+                    for(let i=0;i<n;i++){const pos=findSafeMonsterSpawnPos(TILE*2);monsters.push(createMonster(String(a.monsterType||'bacteria'),pos.x,pos.y,Math.max(1,Number(a.hp)||100),Math.max(0,Number(a.atk)||10)));}
+                }
+            }catch(e){console.warn('全服操作處理失敗',e);return;}
+            try{await brMP.api.remove(brRef(brActionPath()+'/'+id));}catch(e){}
+        }
+        function brSendRemotePlayerDamage(uid,damage,reason){
+            if(!brWorldSync.isHost||!uid||!brMP.api)return;
+            try{const r=brMP.api.push(brRef('gameWorld/playerDamage/'+uid));brMP.api.set(r,{id:r.key,damage:Math.max(1,Number(damage)||1),reason:String(reason||'怪物攻擊').slice(0,60),at:Date.now()}).catch(()=>{});}catch(e){}
+        }
+        function brApplyPlayerDamageEvents(){
+            if(!brMP.api||!brMP.uid)return;
+            brWorldSync.damageSessionStart=Date.now();
+            try{const old=JSON.parse(localStorage.getItem('br_player_damage_seen_'+brMP.uid)||'[]');brWorldSync.damageSeen=new Set(Array.isArray(old)?old.slice(-300):[]);}catch(e){brWorldSync.damageSeen=new Set();}
+            const r=brMP.api.query&&brMP.api.limitToLast?brMP.api.query(brRef('gameWorld/playerDamage/'+brMP.uid),brMP.api.limitToLast(60)):brRef('gameWorld/playerDamage/'+brMP.uid);
+            brWorldSync.damageUnsub=brMP.api.onValue(r,snap=>{
+                const all=snap&&snap.val?snap.val():{};
+                for(const [id,v] of Object.entries(all||{})){
+                    if(!v||brWorldSync.damageSeen.has(id))continue;brWorldSync.damageSeen.add(id);
+                    if(Number(v.at)<brWorldSync.damageSessionStart)continue;
+                    damagePlayerDirect(Math.max(1,Number(v.damage)||1),String(v.reason||'怪物攻擊'));
+                    try{localStorage.setItem('br_player_damage_seen_'+brMP.uid,JSON.stringify(Array.from(brWorldSync.damageSeen).slice(-300)));}catch(e){}
+                }
+            });
+        }
+        async function brApplyRewardEvents(){
+            if(!brMP.api||!brMP.uid)return;
+            brWorldSync.rewardSessionStart=Date.now();
+            try{const old=JSON.parse(localStorage.getItem('br_world_rewards_'+brMP.uid)||'[]');brWorldSync.rewardSeen=new Set(Array.isArray(old)?old.slice(-500):[]);}catch(e){}
+            const r=brMP.api.query&&brMP.api.limitToLast?brMP.api.query(brRef(brRewardPath()),brMP.api.limitToLast(80)):brRef(brRewardPath());
+            if(typeof brWorldSync.rewardUnsub==='function')try{brWorldSync.rewardUnsub();}catch(e){}
+            brWorldSync.rewardUnsub=brMP.api.onValue(r,snap=>{
+                const all=snap&&snap.val?snap.val():{};
+                for(const [id,v] of Object.entries(all||{})){
+                    if(brWorldSync.rewardSeen.has(id)||!v)continue;brWorldSync.rewardSeen.add(id);
+                    if(Number(v.at)<brWorldSync.rewardSessionStart)continue;
+                    const pts=Math.max(0,Number(v.points)||0),exp=Math.max(0,Number(v.exp)||0);
+                    player.points=(Number(player.points)||0)+pts;player.exp=(Number(player.exp)||0)+exp;
+                    showToast(`擊敗 ${String(v.monsterName||'怪物')}！獲得 ${pts.toLocaleString()} 積分與經驗。`,'#4ade80');
+                    if(v.boss){addParticles(player.x,player.y,'#facc15',36);setTimeout(()=>{try{startHorizontalRouletteDraw();}catch(e){}},420);}
+                    updateHUD();savePersistentPlayerProfile();
+                    try{localStorage.setItem('br_world_rewards_'+brMP.uid,JSON.stringify(Array.from(brWorldSync.rewardSeen).slice(-500)));}catch(e){}
+                }
+                if(brWorldSync.rewardSeen.size>500)brWorldSync.rewardSeen=new Set(Array.from(brWorldSync.rewardSeen).slice(-250));
+            });
+        }
+        function brPublishWorldSnapshot(){
+            if(!brWorldSync.isHost||!brMP.api)return;
+            const now=Date.now();if(now-brWorldSync.lastWrite<300)return;brWorldSync.lastWrite=now;
+            brEnsureMonsterIds();
+            const data={hostUid:brMP.uid,spaceId:brSharedSpaceId(),updatedAt:now,
+                monsters:brSnapshotMonsters(),crates:brJsonClone(crates)||[],
+                megSpawnTimer:Number(megSpawnTimer)||0,warehouseSpawnTimer:Number(warehouseSpawnTimer)||0,
+                shutterState,shutterOpenTimer:Number(shutterOpenTimer)||0,shutterCooldownTimer:Number(shutterCooldownTimer)||0,
+                goldCrateRespawnTimer:Number(goldCrateRespawnTimer)||0,goldCrateSpawned:!!goldCrateSpawned};
+            brMP.api.set(brRef(brWorldPath()),data).catch(e=>console.warn('世界狀態同步寫入失敗',e));
+        }
+        async function brTickWorldSync(){
+            if(!brMP.api||!brMP.uid)return;
+            const now=Date.now();if(now-brWorldSync.lastTick<250)return;brWorldSync.lastTick=now;
+            const space=brSharedSpaceId();if(space!==brWorldSync.space){brBindWorldSpace();brListenWorldFx();}
+            await brAcquireWorldHost();
+            if(brWorldSync.isHost){
+                // 續租，主持者離線後其他玩家可接手。
+                const now=Date.now();
+                if(now-(brWorldSync.leaseAt||0)>1800){brWorldSync.leaseAt=now;brMP.api.update(brRef(brAuthorityPath()),{leaseUntil:now+6000,updatedAt:now}).catch(()=>{});}
+                brPublishWorldSnapshot();
+            }
+        }
+        const brOriginalSpawnMEGSquadRef=spawnMEGSquad;
+        spawnMEGSquad=function(adminSummon=false){
+            if(brWorldSync.ready&&!brWorldSync.isHost){if(adminSummon&&brIsAdmin())brQueueWorldAction({kind:'summonMEG'});return false;}
+            return brOriginalSpawnMEGSquadRef.apply(this,arguments);
+        };
+        const brOriginalSpawnWarehouseWave=spawnWarehouseWave;
+        spawnWarehouseWave=function(count){if(brWorldSync.ready&&!brWorldSync.isHost)return;return brOriginalSpawnWarehouseWave.apply(this,arguments);};
+        // 管理員直接召喚一般怪物的按鈕也改為送到世界主持者處理，讓其他玩家看見同一批怪物。
+        const brAdminSpawnBtn=document.getElementById('btnAdminSpawnMonster');
+        if(brAdminSpawnBtn)brAdminSpawnBtn.addEventListener('click',ev=>{
+            if(!brWorldSync.ready||brWorldSync.isHost)return;
+            ev.preventDefault();ev.stopImmediatePropagation();
+            if(!brIsAdmin())return;
+            brQueueWorldAction({kind:'adminSummonMonster',monsterType:document.getElementById('adminMonsterType')?.value||'bacteria',hp:Number(document.getElementById('adminMonsterHp')?.value)||100,atk:Number(document.getElementById('adminMonsterAtk')?.value)||10,count:Number(document.getElementById('adminMonsterCount')?.value)||1});
+            adminModal.classList.add('hidden');showToast('管理員召喚指令已送往全服世界。','#fbbf24');
+        },true);
+        const brAdminSpawnMEGBtn=document.getElementById('btnAdminSpawnMEG');
+        if(brAdminSpawnMEGBtn)brAdminSpawnMEGBtn.addEventListener('click',ev=>{
+            if(!brWorldSync.ready||brWorldSync.isHost)return;
+            ev.preventDefault();ev.stopImmediatePropagation();
+            if(!brIsAdmin()||!adminState.unlocked)return;
+            brQueueWorldAction({kind:'summonMEG'});adminModal.classList.add('hidden');showToast('MEG 召喚指令已送往全服世界。','#60a5fa');
+        },true);
+        // 非主持者發射機甲毀滅光束時，由世界主持者統一判定命中並發放獎勵。
+        const brOriginalFireMechaHyperBeam=fireMechaHyperBeam;
+        fireMechaHyperBeam=function(angle){
+            if(brWorldSync.ready&&!brWorldSync.isHost){
+                if(!player.mechaActive)return;
+                const a=Number(angle)||0,sx=player.x+Math.cos(a)*26,sy=player.y+Math.sin(a)*26;
+                if(player.mechaEnergy<2.2){showToast('機甲能量不足。','#fb7185');return;}
+                player.facing=a;player.mechaEnergy=Math.max(.1,player.mechaEnergy-3.5);
+                hyperBeams.push({x:sx,y:sy,angle:a,length:2400,halfWidth:58,life:.95,maxLife:.95});
+                addParticles(sx,sy,'#facc15',34);brQueueWorldAction({kind:'hyperBeam',x:sx,y:sy,angle:a});
+                showToast('💥 毀滅光束已同步發射！','#fde047');updateHUD();return;
+            }
+            return brOriginalFireMechaHyperBeam.apply(this,arguments);
+        };
+        // 伺服器世界主持者統一結算怪物受傷；非主持者只送出攻擊請求。
+        const brDamageMonsterBeforeAuthority=damageMonster;
+        damageMonster=function(idx,rawDmg,knockAngle,damageSource='player'){
+            if(brWorldSync.ready&&!brWorldSync.isHost){
+                const m=monsters[idx];if(m&&m.__brId)brQueueWorldAction({kind:'damageMonster',monsterId:m.__brId,damage:Math.max(1,Number(rawDmg)||1),angle:Number(knockAngle)||0,damageSource});
+                return;
+            }
+            return brDamageMonsterBeforeAuthority.apply(this,arguments);
+        };
+        // 將原本由玩家端建立的子彈與技能物件轉成短暫全服視覺事件。
+        const brFxProxyTargets=new WeakSet();
+        function brWrapFxArray(arr,kind,defaultColor,label){
+            if(!Array.isArray(arr)||brFxProxyTargets.has(arr))return arr;
+            const proxy=new Proxy(arr,{get(target,prop,receiver){
+                if(prop==='push')return (...items)=>{
+                    for(const v of items){if(!v||typeof v!=='object')continue;
+                        const x=Number(v.x)||Number(v.cx)||Number(v.startX)||player.x;
+                        const y=Number(v.y)||Number(v.cy)||Number(v.startY)||player.y;
+                        const vx=Number(v.vx)||0,vy=Number(v.vy)||0;
+                        const angle=Number(v.angle)||Number(v.facing)||Math.atan2(vy,vx)||player.facing||0;
+                        brPublishWorldFx(kind,{x,y,x2:x+vx*.18,y2:y+vy*.18,angle,color:v.color||v.tint||defaultColor,size:Number(v.size)||Number(v.radius)||24,label});
+                    }
+                    return Array.prototype.push.apply(target,items);
+                };
+                return Reflect.get(target,prop,receiver);
+            }});
+            brFxProxyTargets.add(proxy);return proxy;
+        }
+        function brInstallFxArraySync(){
+            bullets=brWrapFxArray(bullets,'projectile','#facc15','彈道');
+            poopProjectiles=brWrapFxArray(poopProjectiles,'projectile','#a16207','投擲物');
+            hyperBeams=brWrapFxArray(hyperBeams,'skill','#f97316','能量光束');
+            voidRifts=brWrapFxArray(voidRifts,'skill','#a855f7','虛空裂隙');
+            xuanyuanVoidRifts=brWrapFxArray(xuanyuanVoidRifts,'skill','#facc15','軒轅劍氣');
+            taijiVoidRifts=brWrapFxArray(taijiVoidRifts,'skill','#e2e8f0','太極裂隙');
+            baguaFormations=brWrapFxArray(baguaFormations,'skill','#60a5fa','八卦陣');
+            skyGiantBrushes=brWrapFxArray(skyGiantBrushes,'skill','#f8fafc','巨型畫筆');
+            slashArcs=brWrapFxArray(slashArcs,'skill','#fbbf24','斬擊');
+        }
+        const brOriginalPopulateEntities=populateLevelEntities;
+        populateLevelEntities=function(){const r=brOriginalPopulateEntities.apply(this,arguments);brInstallFxArraySync();return r;};
+        brInstallFxArraySync();
+        // MEG 與其他怪物互相攻擊的直接傷害也交給世界主持者結算。
+        const brOriginalApplyMonsterHitToMEG=applyMonsterHitToMEG;
+        applyMonsterHitToMEG=function(source,target){
+            if(brWorldSync.ready&&!brWorldSync.isHost){
+                if(source&&target){if(!source.__brId)source.__brId='m_'+Math.random().toString(36).slice(2);if(!target.__brId)target.__brId='m_'+Math.random().toString(36).slice(2);brQueueWorldAction({kind:'megHit',sourceId:source.__brId,targetId:target.__brId});}
+                return;
+            }
+            return brOriginalApplyMonsterHitToMEG.apply(this,arguments);
+        };
+        // ===== 全服戰鬥視覺事件同步（含武器攻擊、技能、子彈、命中、死亡與粒子） =====
+        // 戰鬥請求由 Firebase 世界主持者協調；此為客戶端主持協定，不是 Cloud Functions 伺服器權威。
+        const brWorldFx = { seen:new Set(), events:[], lastPublish:0, listening:false, space:'', unsub:null };
+        function brPublishWorldFx(kind, data={}) {
+            if(!brMP.api || !brMP.uid) return;
+            const now=Date.now();
+            const payload={kind,by:brMP.uid,spaceId:brSharedSpaceId(),at:now,
+                x:Number(data.x)||0,y:Number(data.y)||0,
+                x2:Number(data.x2)||0,y2:Number(data.y2)||0,
+                angle:Number(data.angle)||0,color:String(data.color||'#fbbf24').slice(0,24),
+                size:Math.max(1,Math.min(120,Number(data.size)||18)),label:String(data.label||'').slice(0,32)};
+            try { const r=brMP.api.push(brRef('gameWorld/combatFx/'+payload.spaceId));
+                if(r && typeof r.then==='function') r.then(()=>{}).catch(()=>{});
+                // Firebase compat bridge push() returns a DatabaseReference synchronously.
+                if(r && r.key && brMP.api.set) brMP.api.set(r,payload).catch(()=>{});
+            } catch(e) { /* 特效同步失敗不可中斷本機遊戲 */ }
+        }
+        function brListenWorldFx(){
+            if(!brMP.api)return;
+            const space=brSharedSpaceId();
+            if(brWorldFx.space===space&&typeof brWorldFx.unsub==='function')return;
+            if(typeof brWorldFx.unsub==='function')try{brWorldFx.unsub();}catch(e){}
+            brWorldFx.space=space;brWorldFx.listening=true;
+            const fxRef=brRef('gameWorld/combatFx/'+space);
+            const fxQuery=brMP.api.query&&brMP.api.limitToLast?brMP.api.query(fxRef,brMP.api.limitToLast(120)):fxRef;
+            brWorldFx.unsub=brMP.api.onValue(fxQuery,snap=>{
+                const all=snap.val()||{};
+                for(const [id,e] of Object.entries(all)){
+                    if(!e)continue;
+                    if(Date.now()-(Number(e.at)||0)>60000){brMP.api.remove(brRef('gameWorld/combatFx/'+space+'/'+id)).catch(()=>{});continue;}
+                    if(brWorldFx.seen.has(id)||e.spaceId!==brSharedSpaceId()||e.by===brMP.uid||Date.now()-(Number(e.at)||0)>12000)continue;
+                    brWorldFx.seen.add(id);brWorldFx.events.push({...e,id,localAt:performance.now()});
+                }
+                if(brWorldFx.seen.size>1500)brWorldFx.seen=new Set(Array.from(brWorldFx.seen).slice(-700));
+                if(brWorldFx.events.length>100)brWorldFx.events.splice(0,brWorldFx.events.length-100);
+            });
+        }
+        function brDrawWorldFx(g, rect, camX, camY){
+            const now=performance.now();
+            brWorldFx.events=brWorldFx.events.filter(e=>now-e.localAt<900);
+            for(const e of brWorldFx.events){
+                const age=(now-e.localAt)/900, a=Math.max(0,1-age);
+                const x=rect.left+(e.x-camX)*(rect.width/viewW), y=rect.top+(e.y-camY)*(rect.height/viewH);
+                const x2=rect.left+(e.x2-camX)*(rect.width/viewW), y2=rect.top+(e.y2-camY)*(rect.height/viewH);
+                g.save();g.globalAlpha=a;g.strokeStyle=e.color||'#fbbf24';g.fillStyle=e.color||'#fbbf24';g.lineWidth=3;
+                if(e.kind==='attack'){
+                    const r=12+age*34;g.beginPath();g.arc(x,y,r,e.angle-.65,e.angle+.65);g.stroke();
+                    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(e.angle)*r*1.6,y+Math.sin(e.angle)*r*1.6);g.stroke();
+                } else if(e.kind==='hit'){
+                    const r=5+age*24;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();
+                    for(let k=0;k<5;k++){const q=e.angle+k*Math.PI*2/5;g.beginPath();g.moveTo(x+Math.cos(q)*r*.5,y+Math.sin(q)*r*.5);g.lineTo(x+Math.cos(q)*r*1.5,y+Math.sin(q)*r*1.5);g.stroke();}
+                } else if(e.kind==='projectile'){
+                    g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();g.beginPath();g.arc(x2,y2,4+age*5,0,Math.PI*2);g.fill();
+                } else if(e.kind==='death'){
+                    const r=8+age*42;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();
+                } else if(e.kind==='skill'){
+                    const r=10+age*Math.max(30,Number(e.size)||50);g.lineWidth=4-age*2;g.beginPath();g.arc(x,y,r,e.angle-.9,e.angle+.9);g.stroke();
+                    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(e.angle)*r*1.7,y+Math.sin(e.angle)*r*1.7);g.stroke();
+                    g.beginPath();g.arc(x,y,Math.max(2,r*.28),0,Math.PI*2);g.stroke();
+                } else if(e.kind==='particles'){
+                    const n=Math.max(4,Math.min(18,Number(e.size)||8));
+                    for(let k=0;k<n;k++){const q=k*Math.PI*2/n, r=5+age*34;g.beginPath();g.moveTo(x+Math.cos(q)*r*.25,y+Math.sin(q)*r*.25);g.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r);g.stroke();}
+                }
+                if(e.label){g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(e.label,x,y-18-age*12);}
+                g.restore();
+            }
+        }
+        // 以包裝方式接入原有攻擊流程，不改動原本武器傷害、動畫或音效。
+        const brOriginalPerformAttack=performAttack;
+        performAttack=function(angle){
+            const held=getHeldItem();
+            brPublishWorldFx('attack',{x:player.x,y:player.y,angle:Number(angle)||0,color:held&&held.color||'#fbbf24',label:held&&held.name||'攻擊'});
+            return brOriginalPerformAttack.apply(this,arguments);
+        };
+        if(typeof addParticles==='function'){
+            const brOriginalAddParticles=addParticles; let brLastParticleSync=0;
+            addParticles=function(x,y,color,count){
+                const result=brOriginalAddParticles.apply(this,arguments); const now=performance.now();
+                if(now-brLastParticleSync>85){brLastParticleSync=now;brPublishWorldFx('particles',{x,y,color,size:count});}
+                return result;
+            };
+        }
+        const brOriginalDamageMonster=damageMonster;
+        damageMonster=function(idx,rawDmg,knockAngle,damageSource){
+            const m=monsters[idx];
+            if(m) brPublishWorldFx('hit',{x:m.x,y:m.y,angle:Number(knockAngle)||0,color:m.isBoss?'#c084fc':'#fb7185',label:'命中'});
+            const before=m&&m.hp;
+            const result=brOriginalDamageMonster.apply(this,arguments);
+            if(m && before>0 && m.hp<=0) brPublishWorldFx('death',{x:m.x,y:m.y,color:m.isBoss?'#c084fc':'#f97316',label:'擊倒'});
+            return result;
+        };
+
         // 確保商人互動即使鍵盤／互動鍵事件漏接，靠近後仍可直接點擊開店。
         brCreateControls();setInterval(()=>{if(!brMP.api)brStartMultiplayer();if(brIsAdmin()&&!brMP.adminPanel)brCreateControls();},1500);
                 let lastTime = performance.now();
@@ -12314,6 +12803,7 @@
             const dt = Math.min(0.05, (now - lastTime) / 1000);
             lastTime = now;
             update(dt);
+            if(brMP.api&&brMP.uid)brTickWorldSync();
             render();
             brUpdateMultiplayer(); brDrawRemotePlayers(); brUpdateMerchantPrompt();
             requestAnimationFrame(gameLoop);
@@ -15826,7 +16316,7 @@
         const db = getDatabase(app);
         // Pixel RPG bridge: the embedded game reuses this site's existing Firebase database.
         // This does not alter the existing chat, DM, player profile, or PK data paths.
-        window.gameFirebaseAPI = { db, ref, set, update, runTransaction, onValue, onDisconnect, remove, push, get };
+        window.gameFirebaseAPI = { db, ref, set, update, runTransaction, onValue, onDisconnect, remove, push, get, query, limitToLast };
 
         // 更新預約：單次 RTDB transaction，無輪詢。以玩家 UID 防止重複領取。
         const updateReservationRef = ref(db, `updateReservations/${window.currentUserUid}`);
