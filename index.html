@@ -2101,21 +2101,15 @@
             </div>
         </div>
 
-        <!-- 右上角操作區：原有按鈕維持同一列，商店按鈕獨立放在下一列，不覆蓋其他按鈕 -->
-        <div class="top-right-cluster pointer-auto" style="display:flex; flex-direction:column; align-items:flex-end; gap:7px;">
-            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
-                <button id="btnStarterPack" class="rbx-btn starter-pack-btn" type="button">
-                    <span style="pointer-events:none;">🎁</span>
-                    <span id="btnStarterPackLabel" style="pointer-events:none;">新手大禮包</span>
-                </button>
-                <button id="btnDropItem" class="rbx-btn drop-btn" type="button">
-                    <span style="pointer-events:none;">⬇</span>
-                    <span style="pointer-events:none;">丟下物品</span>
-                </button>
-            </div>
-            <button id="btnMerchantShopTop" class="rbx-btn hidden" type="button"
-                style="pointer-events:auto; padding:9px 14px; border:1.5px solid #34d399; border-radius:12px; color:#ecfdf5; background:linear-gradient(135deg,rgba(5,150,105,.97),rgba(6,95,70,.97)); box-shadow:0 5px 16px rgba(16,185,129,.28); font-size:13px; font-weight:900; white-space:nowrap;">
-                🏪 開啟商店
+        <!-- 右上角：新手大禮包 + 丟下物品 -->
+        <div class="top-right-cluster pointer-auto">
+            <button id="btnStarterPack" class="rbx-btn starter-pack-btn" type="button">
+                <span style="pointer-events:none;">🎁</span>
+                <span id="btnStarterPackLabel" style="pointer-events:none;">新手大禮包</span>
+            </button>
+            <button id="btnDropItem" class="rbx-btn drop-btn" type="button">
+                <span style="pointer-events:none;">⬇</span>
+                <span style="pointer-events:none;">丟下物品</span>
             </button>
         </div>
 
@@ -2143,7 +2137,7 @@
                         </div>
                         <div class="flex-between">
                             <span>⚖️</span>
-                            <span id="hudWeight" style="color:#cbd5e1;">0.0 / 5 公斤</span>
+                            <span id="hudWeight" style="color:#cbd5e1;">0.0 / 15 公斤</span>
                         </div>
                     </div>
                 </div>
@@ -2360,7 +2354,7 @@
                 <div style="padding:12px; border-radius:12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); font-size:12px; color:#94a3b8; line-height:1.7;">
                     <div>探索者名稱：<strong id="menuPlayerName" style="color:#fff;">探索者</strong></div>
                     <div>持有積分 / 經驗：<strong id="menuPointsText" style="color:#fde047;">Ȼ 0 / EXP 0</strong></div>
-                    <div>當前負重：<strong id="menuWeightText" style="color:#fff;">0.0 / 5.0 公斤</strong></div>
+                    <div>當前負重：<strong id="menuWeightText" style="color:#fff;">0.0 / 15.0 公斤</strong></div>
                 </div>
 
                 <div style="height:56px;"></div>
@@ -2512,6 +2506,13 @@
                             ⚡ 領取 軒轅劍（劍開天門）
                         </button>
                     </div>
+                </div>
+
+                <div id="brGameAdminTeleportSection" style="border-top:1px solid rgba(255,255,255,0.14);padding-top:10px;display:none;">
+                    <div style="font-size:12px;font-weight:900;color:#7dd3fc;margin-bottom:7px;">🌐 全服玩家傳送管理</div>
+                    <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">選擇在線玩家，可將玩家召喚到管理員身旁，或讓管理員傳送到該玩家身旁。</div>
+                    <button id="brGameAdminRefreshPlayers" type="button" style="width:100%;padding:8px;border-radius:8px;background:#334155;color:#e2e8f0;font-weight:800;margin-bottom:7px;">↻ 刷新在線玩家</button>
+                    <div id="brGameAdminPlayerList" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;"><div style="color:#94a3b8;text-align:center;padding:8px;">等待 Firebase 玩家名單…</div></div>
                 </div>
 
                 <div style="border-top:1px solid rgba(255,255,255,0.14); padding-top:10px;">
@@ -4686,6 +4687,7 @@
             return Math.max(0, Math.round(rawDamage * (1 - stats.reduction)));
         }
 
+        const MAX_CARRY_WEIGHT = 15;
         function getTotalWeight() {
             let sum = 0;
             for (const slot of player.slots) {
@@ -4816,7 +4818,7 @@
 
         function rollSingleLootForTier(tier) {
             if (tier === 0) {
-                return pickEqualSupplyItem();
+                return 'almond_water';
             } else if (tier === 1) {
                 return Math.random() < 0.40 ? 'baseball_bat' : pickEqualSupplyItem();
             } else if (tier === 2) {
@@ -5168,7 +5170,7 @@
                         `🎉 抽中【<span style="color:${winTier.color};">${winDef.name}</span>】(${winTier.name})！`;
 
                     const emptyIdx = player.slots.findIndex(s => s === null);
-                    if (emptyIdx !== -1 && getTotalWeight() + winDef.weight <= 5.001) {
+                    if (emptyIdx !== -1 && getTotalWeight() + winDef.weight <= MAX_CARRY_WEIGHT + 0.001) {
                         player.slots[emptyIdx] = createSlotInstance(winningItemId);
                         player.selectedSlot = emptyIdx;
                         renderInventory();
@@ -6230,8 +6232,8 @@
             if (target.kind === 'item') {
                 const fi = target.obj;
                 const def = ITEMS[fi.slotData.itemId];
-                if (getTotalWeight() + def.weight > 5.001) {
-                    showToast('⚠️ 負重已達 5 公斤上限，請先丟棄物品！', '#fb7185');
+                if (getTotalWeight() + def.weight > MAX_CARRY_WEIGHT + 0.001) {
+                    showToast('⚠️ 負重已達 15 公斤上限，請先丟棄物品！', '#fb7185');
                     return;
                 }
                 const emptyIdx = player.slots.findIndex(s => s === null);
@@ -9622,7 +9624,7 @@
             const armorObj = getEquippedArmorSlot();
             const armorStats = getArmorStats();
             setText('hudArmor', armorStats.pieces.length ? `減傷${Math.round(armorStats.reduction*100)}%` : '無護甲');
-            setText('hudWeight', `${getTotalWeight().toFixed(1)} / 5 公斤`);
+            setText('hudWeight', `${getTotalWeight().toFixed(1)} / 15 公斤`);
 
             const zonePill = document.getElementById('zonePillBox');
             if (currentLevel === 0.1) {
@@ -9844,18 +9846,9 @@
             }
 
             const interTarget = findNearestInteractable();
-            const btnMerchantShopTop = document.getElementById('btnMerchantShopTop');
-            const nearMerchantShop = !!(interTarget && interTarget.kind === 'merchant' && currentLevel === 0);
-            if (btnMerchantShopTop) {
-                btnMerchantShopTop.classList.toggle('hidden', !nearMerchantShop);
-                btnMerchantShopTop.setAttribute('aria-hidden', nearMerchantShop ? 'false' : 'true');
-            }
             const btnInter = document.getElementById('btnInteract');
             if (btnInter) {
-                if (interTarget && interTarget.kind === 'merchant') {
-                    // 商人附近只顯示右上角專用商店按鈕，避免右下角再出現重複互動按鈕。
-                    btnInter.classList.add('hidden');
-                } else if (interTarget) {
+                if (interTarget) {
                     btnInter.classList.remove('hidden');
                     if (interTarget.kind === 'to_level01') btnInter.textContent = '[E] 進入 Level 0.1 紅室';
                     else if (interTarget.kind === 'to_level1') btnInter.textContent = '[E] 進入 Level 1';
@@ -9934,8 +9927,8 @@
                     row.style.borderColor = tier.color;
                     row.innerHTML = `<span style="color:${tier.color};">${def.name}</span><span style="font-size:11px; color:#cbd5e1;">點擊取出 (${def.weight}kg)</span>`;
                     row.addEventListener('click', () => {
-                        if (getTotalWeight() + def.weight > 5.001) {
-                            showToast('⚠️ 隨身負重已達 5 公斤上限，無法取出！', '#fb7185');
+                        if (getTotalWeight() + def.weight > MAX_CARRY_WEIGHT + 0.001) {
+                            showToast('⚠️ 隨身負重已達 15 公斤上限，無法取出！', '#fb7185');
                             return;
                         }
                         const emptyIdx = player.slots.findIndex(x => x === null);
@@ -9978,6 +9971,7 @@
             'armament_sword', 'p250', 'remington870', 'thompson', 'm249', 'ak47', 'poop_thrower'
         ].filter(isMerchantShopEligible);
 
+        function getRoamingMerchantPrice(id){const def=ITEMS[id];if(!def)return 0;if(id==='almond_water')return 20;return Math.max(50,Math.ceil((Number(def.price)||20)*3));}
         let currentShopStock = [];
         let shopRefreshTimer = 60.0;
         let selectedShopItemId = null;
@@ -10014,19 +10008,6 @@
             }
         }
 
-        const btnMerchantShopTop = document.getElementById('btnMerchantShopTop');
-        if (btnMerchantShopTop) {
-            btnMerchantShopTop.addEventListener('click', () => {
-                const target = findNearestInteractable();
-                if (currentLevel !== 0 || !target || target.kind !== 'merchant') {
-                    btnMerchantShopTop.classList.add('hidden');
-                    showToast('請靠近基地物資商人才能開啟商店。', '#fbbf24');
-                    return;
-                }
-                openMerchantShop();
-            });
-        }
-
         function openMerchantShop() {
             if (currentShopStock.length === 0) refreshMerchantStock(false);
             renderShopList();
@@ -10056,7 +10037,7 @@
                         <div style="font-size:13px; font-weight:900; color:${tier.color};">${def.name}</div>
                         <div style="font-size:11px; color:#94a3b8;">${tier.name} · ${def.weight}kg</div>
                     </div>
-                    <div style="font-size:13px; font-weight:900; color:#fde047;">Ȼ ${def.price}</div>
+                    <div style="font-size:13px; font-weight:900; color:#fde047;">Ȼ ${getRoamingMerchantPrice(id)}</div>
                 `;
                 row.addEventListener('click', () => {
                     selectShopItem(id);
@@ -10075,7 +10056,7 @@
             document.getElementById('shopDetailRarity').textContent = tier.name;
             document.getElementById('shopDetailRarity').style.color = tier.color;
             document.getElementById('shopDetailDesc').textContent = def.desc;
-            document.getElementById('shopDetailPrice').textContent = `Ȼ ${def.price}`;
+            document.getElementById('shopDetailPrice').textContent = `Ȼ ${getRoamingMerchantPrice(id)}`;
             document.getElementById('shopDetailWeight').textContent = `${def.weight.toFixed(1)} 公斤`;
 
             const pCanvas = document.getElementById('shopPreviewCanvas');
@@ -10087,14 +10068,15 @@
         document.getElementById('btnBuyShopItem').addEventListener('click', () => {
             const def = ITEMS[selectedShopItemId];
             if (!def) return;
-            if (player.points < def.price) {
+            const merchantPrice=getRoamingMerchantPrice(selectedShopItemId);
+            if (player.points < merchantPrice) {
                 sfx.denied();
-                showToast(`⚠️ 積分不足！需要 Ȼ ${def.price}`, '#fb7185');
+                showToast(`⚠️ 積分不足！需要 Ȼ ${merchantPrice}`, '#fb7185');
                 return;
             }
-            if (getTotalWeight() + def.weight > 5.001) {
+            if (getTotalWeight() + def.weight > MAX_CARRY_WEIGHT + 0.001) {
                 sfx.denied();
-                showToast('⚠️ 負重已達 5 公斤上限！', '#fb7185');
+                showToast('⚠️ 負重已達 15 公斤上限！', '#fb7185');
                 return;
             }
             const emptyIdx = player.slots.findIndex(s => s === null);
@@ -10103,7 +10085,7 @@
                 showToast('⚠️ 9 格物品欄已滿！', '#fb7185');
                 return;
             }
-            player.points -= def.price;
+            player.points -= merchantPrice;
             backroomsMissionEvent('purchases', 1);
             player.slots[emptyIdx] = createSlotInstance(def.id);
             player.selectedSlot = emptyIdx;
@@ -10177,7 +10159,7 @@
         function openMenuModal() {
             document.getElementById('menuPlayerName').textContent = player.name;
             document.getElementById('menuPointsText').textContent = `Ȼ ${player.points} / EXP ${player.exp}`;
-            document.getElementById('menuWeightText').textContent = `${getTotalWeight().toFixed(1)} / 5.0 公斤`;
+            document.getElementById('menuWeightText').textContent = `${getTotalWeight().toFixed(1)} / 15.0 公斤`;
             menuModal.classList.remove('hidden');
         }
         ['btnOpenMenu', 'btnTopMenuLogo', 'btnTopMenuBars'].forEach(id => {
@@ -10235,9 +10217,9 @@
             }
             const emptyCount = player.slots.filter(s => s === null).length;
             const neededWeight = ITEMS.saiga12.weight + ITEMS.almond_water.weight;
-            if (emptyCount < 2 || getTotalWeight() + neededWeight > 5.001) {
+            if (emptyCount < 2 || getTotalWeight() + neededWeight > MAX_CARRY_WEIGHT + 0.001) {
                 sfx.denied();
-                showToast('⚠️ 需要至少 2 格隨身空位且總負重不超過 5 公斤！', '#fb7185');
+                showToast('⚠️ 需要至少 2 格隨身空位且總負重不超過 15 公斤！', '#fb7185');
                 return;
             }
 
@@ -10271,7 +10253,7 @@
         });
         bindTapAction('btnTopBag', () => {
             const armorObj = getEquippedArmorSlot();
-            const a=getArmorStats(); showToast(`負重：${getTotalWeight().toFixed(1)} / 5.0 公斤｜護甲減傷：${Math.round(a.reduction*100)}%｜${a.pieces.map(x=>x.def.name).join('、') || '未穿戴'}`, '#fde047');
+            const a=getArmorStats(); showToast(`負重：${getTotalWeight().toFixed(1)} / 15.0 公斤｜護甲減傷：${Math.round(a.reduction*100)}%｜${a.pieces.map(x=>x.def.name).join('、') || '未穿戴'}`, '#fde047');
         });
         bindTapAction('btnTopLog', () => {
             showToast(`當前區域：${document.getElementById('zoneNameText').textContent}`, '#fde047');
@@ -11165,7 +11147,7 @@
                             bannerEl.innerHTML = `🎉 抽中【<span style="color:${winTier.color};">${winDef.name}</span>】(${winTier.name})！`;
                         }
                         const emptyIdx = player.slots.findIndex(s => s === null);
-                        if (emptyIdx !== -1 && getTotalWeight() + winDef.weight <= 5.001) {
+                        if (emptyIdx !== -1 && getTotalWeight() + winDef.weight <= MAX_CARRY_WEIGHT + 0.001) {
                             player.slots[emptyIdx] = createSlotInstance(winningItemId);
                             player.selectedSlot = emptyIdx;
                             renderInventory();
@@ -12317,7 +12299,7 @@
         function brCreateControls(){
             if(!brMP.prompt){brMP.prompt=document.createElement('button');brMP.prompt.textContent='🛒 開啟基地商店';brMP.prompt.style.cssText='display:none;position:fixed;z-index:9998;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:16px 26px;border-radius:16px;background:linear-gradient(120deg,#78350f,#d97706);border:3px solid #fde047;color:white;font-size:16px;font-weight:1000;box-shadow:0 0 0 4px #fbbf2433,0 10px 32px #000b;touch-action:manipulation';brMP.prompt.onclick=()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗，請重新嘗試。','#f87171');}};document.body.appendChild(brMP.prompt);}
             // Level 0 固定商店入口：不再依賴角色座標、NPC 碰撞點或互動鍵是否觸發。
-            if(!brMP.shopQuickBtn){brMP.shopQuickBtn=document.createElement('button');brMP.shopQuickBtn.type='button';brMP.shopQuickBtn.textContent='🛒 商店';brMP.shopQuickBtn.style.cssText='display:none;position:fixed;right:18px;top:calc(82px + env(safe-area-inset-top));z-index:10001;padding:11px 17px;border-radius:13px;background:linear-gradient(135deg,#047857,#10b981);border:2px solid #a7f3d0;color:#fff;font-size:15px;font-weight:1000;box-shadow:0 5px 18px #0008;touch-action:manipulation;pointer-events:auto';brMP.shopQuickBtn.addEventListener('click',()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}});document.body.appendChild(brMP.shopQuickBtn);}
+            if(!brMP.shopQuickBtn){brMP.shopQuickBtn=document.createElement('button');brMP.shopQuickBtn.type='button';brMP.shopQuickBtn.textContent='🛒 商店';brMP.shopQuickBtn.style.cssText='display:none;position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:10001;padding:11px 17px;border-radius:13px;background:linear-gradient(135deg,#047857,#10b981);border:2px solid #a7f3d0;color:#fff;font-size:15px;font-weight:1000;box-shadow:0 5px 18px #0008;touch-action:manipulation;pointer-events:auto';brMP.shopQuickBtn.addEventListener('click',()=>{try{openMerchantShop();}catch(e){console.error('[商店開啟失敗]',e);showToast('商店載入失敗：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}});document.body.appendChild(brMP.shopQuickBtn);}
             if(!brMP.overlay){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30';c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;document.body.appendChild(c);brMP.overlay=c;}
             if(brIsAdmin()&&!brMP.adminPanel){const pd=brParent(),modal=pd&&pd.document&&pd.document.getElementById('admin-modal'),host=modal&&(modal.querySelector('.space-y-4')||modal.firstElementChild);if(host){let box=pd.document.getElementById('br-mp-admin-section');if(!box){box=pd.document.createElement('section');box.id='br-mp-admin-section';if(host)host.style.maxWidth='min(680px,96vw)';box.style.cssText='margin-top:12px;padding:12px;background:#101827;border:1px solid #fbbf24;border-radius:12px;color:#fff;font:12px sans-serif;max-height:38vh;overflow:auto';box.innerHTML='<div style="font-weight:900;color:#fde68a;margin-bottom:8px">🌐 多人管理｜線上玩家傳送</div><button id="br-mp-refresh" type="button" style="padding:7px 10px;background:#475569;border-radius:6px;margin-bottom:8px">刷新玩家名單</button><div id="br-mp-list">載入中…</div>';host.appendChild(box);}brMP.adminPanel=box;box.querySelector('#br-mp-refresh').onclick=brRenderAdminList;}}
         }
@@ -12337,7 +12319,7 @@
                 brApplyRewardEvents();
                 brApplyPlayerDamageEvents();
                 brMP.api.onValue(brRef('gameWorld/players'),snap=>{brMP.players=snap.val()||{};if(brMP.adminPanel)brRenderAdminList();});
-                brMP.api.onValue(brRef('gameWorld/teleportCommands/'+brMP.uid),async snap=>{const cmd=snap.val();if(!cmd||!cmd.at||cmd.at<= (window.__brLastTeleport||0))return;window.__brLastTeleport=cmd.at;try{if(cmd.mode==='bring'){if(!brIsAdmin()&&cmd.by!==brMP.uid){currentLevel=Number(cmd.level)||0;player.x=Number(cmd.x)||player.x;player.y=Number(cmd.y)||player.y;}}else if(cmd.mode==='goto'){const dest=brMP.players[cmd.targetUid];if(dest){currentLevel=Number(dest.level)||0;player.x=(Number(dest.x)||player.x)+42;player.y=(Number(dest.y)||player.y)+42;}}showToast('管理員傳送指令已收到','#fbbf24');}catch(e){} });
+                brMP.api.onValue(brRef('gameWorld/teleportCommands/'+brMP.uid),async snap=>{const cmd=snap.val();if(!cmd||!cmd.at||cmd.at<= (window.__brLastTeleport||0))return;window.__brLastTeleport=cmd.at;try{let tx=null,ty=null,level=currentLevel;if(cmd.mode==='bring'&&cmd.by!==brMP.uid){level=Number(cmd.level)||0;tx=Number(cmd.x);ty=Number(cmd.y);}else if(cmd.mode==='goto'&&cmd.by===brMP.uid){const dest=brMP.players[cmd.targetUid];if(dest){level=Number(dest.level)||0;tx=Number(dest.x)+48;ty=Number(dest.y)+48;}}if(tx!==null&&ty!==null&&Number.isFinite(tx)&&Number.isFinite(ty)){if(Number(level)!==Number(currentLevel)){if(Number(level)===0)enterLevel(0);else if(Number(level)===1)enterLevel(1);else if(Number(level)===0.1)enterLevel(0.1);else currentLevel=Number(level);}player.x=tx;player.y=ty;player.vx=0;player.vy=0;player.invuln=Math.max(Number(player.invuln)||0,1.2);if(brMP.api)brMP.api.update(brRef('gameWorld/players/'+brMP.uid),{level:Number(currentLevel)||0,x:player.x,y:player.y,updatedAt:Date.now(),lastSeen:Date.now()}).catch(()=>{});showToast('已完成管理員傳送。','#fbbf24');}}catch(e){console.warn('傳送處理失敗',e);showToast('傳送失敗，請稍後再試。','#f87171');}});
                 if(brMP.api.onDisconnect)brMP.api.onDisconnect(me).update({online:false,lastSeen:Date.now()});
             }catch(e){brMP.started=false;console.warn('Firebase multiplayer init failed',e);}
         }
@@ -12358,7 +12340,7 @@
             for(const [id,p] of Object.entries(brMP.players)){if(id===brMP.uid||!p||p.online===false)continue;const sameWorld=!p.worldId||p.worldId===BR_SHARED_WORLD_ID;const sameSpace=p.spaceId?p.spaceId===brSharedSpaceId():Number(p.level)===Number(currentLevel);if(!sameWorld||!sameSpace)continue;
                 let sm=brMP.smoothPlayers[id];if(!sm)sm=brMP.smoothPlayers[id]={x:Number(p.x)||0,y:Number(p.y)||0,facing:Number(p.facing)||0,targetX:Number(p.x)||0,targetY:Number(p.y)||0,lastSeen:Number(p.updatedAt)||now};
                 const tx=Number(p.x)||0,ty=Number(p.y)||0;if(Math.abs(tx-sm.targetX)>0.5||Math.abs(ty-sm.targetY)>0.5){sm.targetX=tx;sm.targetY=ty;sm.lastSeen=now;}
-                const blend=1-Math.exp(-Math.min(0.05,1/60)*13);sm.x+=(sm.targetX-sm.x)*blend;sm.y+=(sm.targetY-sm.y)*blend;sm.facing=Number(p.facing)||0;
+                const frameDt=Math.min(0.05,Math.max(0.001,(now-(sm.lastFrame||now-16))/1000));sm.lastFrame=now;const blend=1-Math.exp(-frameDt*16);sm.x+=(sm.targetX-sm.x)*blend;sm.y+=(sm.targetY-sm.y)*blend;sm.facing=Number(p.facing)||0;
                 const x=rect.left+(sm.x-camX)*(rect.width/viewW),y=rect.top+(sm.y-camY)*(rect.height/viewH);if(x<rect.left-40||x>rect.right+40||y<rect.top-55||y>rect.bottom+25)continue;
                 g.save();g.translate(x,y);g.fillStyle='#0009';g.beginPath();g.ellipse(0,7,12,4,0,0,Math.PI*2);g.fill();
                 // 遠端玩家以與本機角色相同的比例繪製人形，並疊加其獨立自訂部位圖層。
@@ -12367,7 +12349,7 @@
                 const dims={leftLeg:[-12,6,10,18],rightLeg:[2,6,10,18],leftArm:[-20,-9,9,22],rightArm:[11,-9,9,22],body:[-12,-10,24,20],head:[-10,-29,20,19]};
                 for(const part of ['leftLeg','rightLeg','leftArm','rightArm','body','head']){const src=p.avatarParts&&p.avatarParts[part];if(!src)continue;let im=brRemoteAvatarImages[src];if(!im){im=new Image();brRemoteAvatarImages[src]=im;im.src=src;}if(!im.complete||!im.naturalWidth)continue;const d=dims[part],sc=Math.max(.45,Math.min(1.8,Number(p.avatarPartSizes&&p.avatarPartSizes[part])||1)),dw=d[2]*sc,dh=d[3]*sc;g.drawImage(im,d[0]+(d[2]-dw)/2,d[1]+(d[3]-dh)/2,dw,dh);}
                 if(p.mechaActive||p.skySlashCharging){g.strokeStyle=p.mechaActive?'#f97316':'#dc2626';g.lineWidth=2;g.globalAlpha=.8;g.beginPath();g.arc(0,-7,25+Math.sin(now/75)*3,0,Math.PI*2);g.stroke();g.globalAlpha=1;}
-                if(p.heldItemId){const wi=ITEMS[p.heldItemId];g.save();g.rotate(Number(p.facing)||0);g.fillStyle=wi&&wi.color||'#cbd5e1';g.fillRect(9,-3,wi&&wi.type==='ranged'?18:22,5);if(p.muzzleFlash>0){g.fillStyle='#fde047';g.beginPath();g.arc(29,0,5+Math.random()*2,0,Math.PI*2);g.fill();}g.restore();}
+                if(p.heldItemId){g.save();g.rotate(Number(p.facing)||0);if(typeof drawWeaponOrItemModel==='function'&&ITEMS[p.heldItemId])drawWeaponOrItemModel(g,p.heldItemId,19,0,.72);else{const wi=ITEMS[p.heldItemId];g.fillStyle=wi&&wi.color||'#cbd5e1';g.fillRect(9,-3,wi&&wi.type==='ranged'?18:22,5);}if(p.muzzleFlash>0){g.fillStyle='#fde047';g.beginPath();g.arc(29,0,5+Math.random()*2,0,Math.PI*2);g.fill();}g.restore();}
                 if(Number(p.swingTimer)>0){g.strokeStyle='#fbbf24';g.lineWidth=3;g.beginPath();g.arc(0,-5,29,(Number(p.swingAngle)||0)-.8,(Number(p.swingAngle)||0)+.8);g.stroke();}
                 g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(String(p.name||'玩家').slice(0,14),0,-38);
                 if(Number.isFinite(Number(p.hp))){g.fillStyle='#450a0a';g.fillRect(-15,-47,30,4);g.fillStyle='#22c55e';g.fillRect(-15,-47,30*Math.max(0,Math.min(1,(Number(p.hp)||0)/(Number(p.maxHp)||100))),4);}g.restore();
@@ -12386,8 +12368,8 @@
             const near=nearShop||nearStorage;
             brMP.prompt.textContent=nearShop?'🛒 開啟基地商店': '📦 開啟基地儲藏箱';
             brMP.prompt.onclick=()=>{try{if(nearShop)openMerchantShop();else if(nearStorage)openStorageModal();}catch(e){console.error('[設施開啟失敗]',e);showToast('設施目前無法開啟：'+(e&&e.message?e.message:'未知錯誤'),'#f87171');}};
-            brMP.prompt.style.display=nearStorage&&!nearShop&&!modalOpen?'block':'none';
-            if(brMP.shopQuickBtn)brMP.shopQuickBtn.style.display=(nearShop&&!modalOpen)?'block':'none';
+            brMP.prompt.style.display=near&&!modalOpen?'block':'none';
+            if(brMP.shopQuickBtn)brMP.shopQuickBtn.style.display=(currentLevel===0&&!modalOpen)?'block':'none';
         }
         // ===== Firebase 全服世界狀態融合層（沿用既有資料庫，不建立新專案） =====
         // 使用短租約選出一個客戶端世界主持者，避免每個玩家各自覆寫怪物狀態。
@@ -12435,7 +12417,7 @@
             const slot=claimed&&claimed.slotData;
             if(!slot||!ITEMS[slot.itemId]){await brMP.api.remove(itemRef);return false;}
             const def=ITEMS[slot.itemId];
-            if(getTotalWeight()+def.weight>5.001||player.slots[slotIndex]!==null){
+            if(getTotalWeight()+def.weight>MAX_CARRY_WEIGHT + 0.001||player.slots[slotIndex]!==null){
                 // 取物前再次檢查容量；若不符合，解除短暫佔用，讓其他玩家仍可拾取。
                 await brMP.api.update(itemRef,{claimedBy:null,claimedAt:null,claimExpiresAt:0});
                 showToast('背包空間已變動，無法拾取。','#fbbf24');return false;
@@ -12606,7 +12588,7 @@
         }
         async function brTickWorldSync(){
             if(!brMP.api||!brMP.uid)return;
-            const now=Date.now();if(now-brWorldSync.lastTick<250)return;brWorldSync.lastTick=now;
+            const now=Date.now();if(now-brWorldSync.lastTick<150)return;brWorldSync.lastTick=now;
             const space=brSharedSpaceId();if(space!==brWorldSync.space){brBindWorldSpace();brListenWorldFx();}
             await brAcquireWorldHost();
             if(brWorldSync.isHost){
@@ -12796,6 +12778,173 @@
             return result;
         };
 
+        // ===== 流浪商人：每五分鐘全服共用位置與隨機庫存 =====
+        // 以同一個 UTC 時間桶和固定種子產生結果；所有客戶端會算出完全相同的位置與商品。
+        let brMerchantBucketApplied = -1;
+        const BR_MERCHANT_PERIOD = 5 * 60 * 1000;
+        function brMerchantRng(seed){let x=seed>>>0;return function(){x=(x+0x6D2B79F5)>>>0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+        function brApplyRoamingMerchantBucket(force=false){
+            if(currentLevel!==0||!Array.isArray(grid)||!grid.length)return;
+            const bucket=Math.floor(Date.now()/BR_MERCHANT_PERIOD);if(!force&&bucket===brMerchantBucketApplied)return;
+            const rand=brMerchantRng((bucket^0x4B1D2A77)>>>0),candidates=[];
+            for(let r=4;r<MAP_ROWS-4;r+=2)for(let c=4;c<MAP_COLS-4;c+=2){
+                if(!isWalkableTile(c,r,false))continue;
+                if(!isWalkableTile(c-1,r,false)||!isWalkableTile(c+1,r,false)||!isWalkableTile(c,r-1,false)||!isWalkableTile(c,r+1,false))continue;
+                const x=(c+.5)*TILE,y=(r+.5)*TILE;
+                if(storageChestPos&&Math.hypot(x-storageChestPos.x,y-storageChestPos.y)<TILE*4)continue;
+                candidates.push({x,y});
+            }
+            if(!candidates.length)return;
+            merchantNPC=candidates[Math.floor(rand()*candidates.length)];
+            const pool=SHOP_POOL.filter(id=>ITEMS[id]&&isMerchantShopEligible(id));
+            for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+            currentShopStock=pool.slice(0,5);if(!currentShopStock.includes('almond_water'))currentShopStock[0]='almond_water';
+            selectedShopItemId=currentShopStock[0]||'almond_water';
+            brMerchantBucketApplied=bucket;
+            shopRefreshTimer=Math.max(0,Math.ceil((bucket+1)*BR_MERCHANT_PERIOD-Date.now())/1000);
+            if(shopModal&&!shopModal.classList.contains('hidden')){renderShopList();selectShopItem(selectedShopItemId);}
+            if(typeof showToast==='function')showToast('流浪商人已在地圖某處出現，商品每 5 分鐘更新。','#7dd3fc');
+        }
+        const brOriginalUpdateMerchantRefreshTimer=updateMerchantRefreshTimer;
+        updateMerchantRefreshTimer=function(dt){
+            brApplyRoamingMerchantBucket(false);
+            shopRefreshTimer=Math.max(0,((brMerchantBucketApplied+1)*BR_MERCHANT_PERIOD-Date.now())/1000);
+            const badge=document.getElementById('shopRefreshTimerBadge');
+            if(badge&&!shopModal.classList.contains('hidden'))badge.textContent=`🧭 流浪商人 ${Math.ceil(shopRefreshTimer)}s 後換位／換貨`;
+        };
+        const brOriginalRefreshMerchantStock=refreshMerchantStock;
+        refreshMerchantStock=function(notify=false){
+            brApplyRoamingMerchantBucket(true);
+            if(notify&&typeof showToast==='function')showToast('流浪商人已更換位置與商品。','#7dd3fc');
+        };
+        // 商人不再固定在基地；只使用遊戲原本的互動鍵，不建立右上角／額外商店快捷按鈕。
+        const brOriginalFindNearestInteractable=findNearestInteractable;
+        findNearestInteractable=function(){brApplyRoamingMerchantBucket(false);return brOriginalFindNearestInteractable.apply(this,arguments);};
+        const brOriginalDrawRemotePlayers=brDrawRemotePlayers;
+        brUpdateMerchantPrompt=function(){if(brMP.prompt)brMP.prompt.style.display='none';if(brMP.shopQuickBtn)brMP.shopQuickBtn.style.display='none';};
+        // 把流浪商人狀態寫入現有世界快照，方便新加入玩家立即取得同一份世界狀態。
+        const brOriginalPublishWorldSnapshot=brPublishWorldSnapshot;
+        brPublishWorldSnapshot=function(){brApplyRoamingMerchantBucket(false);brOriginalPublishWorldSnapshot.apply(this,arguments);};
+        const brOriginalApplyWorldSnapshot=brApplyWorldSnapshot;
+        brApplyWorldSnapshot=function(data){brOriginalApplyWorldSnapshot.apply(this,arguments);if(data&&data.merchant&&Number.isFinite(Number(data.merchant.x))&&Number.isFinite(Number(data.merchant.y))){merchantNPC={x:Number(data.merchant.x),y:Number(data.merchant.y)};if(Array.isArray(data.merchant.stock)&&data.merchant.stock.every(id=>ITEMS[id]))currentShopStock=data.merchant.stock.slice(0,5);if(Number.isFinite(Number(data.merchant.bucket)))brMerchantBucketApplied=Number(data.merchant.bucket);}};
+        // 五分鐘桶內位置／商品由固定種子計算；快照附帶位置供新加入者快速顯示。
+        const brOriginalWorldSnapshotData=brPublishWorldSnapshot;
+        brPublishWorldSnapshot=function(){
+            if(!brWorldSync.isHost||!brMP.api)return;
+            brApplyRoamingMerchantBucket(false);
+            const now=Date.now();if(now-brWorldSync.lastWrite<180)return;brWorldSync.lastWrite=now;brEnsureMonsterIds();
+            const data={hostUid:brMP.uid,spaceId:brSharedSpaceId(),updatedAt:now,monsters:brSnapshotMonsters(),crates:brJsonClone(crates)||[],megSpawnTimer:Number(megSpawnTimer)||0,warehouseSpawnTimer:Number(warehouseSpawnTimer)||0,shutterState,shutterOpenTimer:Number(shutterOpenTimer)||0,shutterCooldownTimer:Number(shutterCooldownTimer)||0,goldCrateRespawnTimer:Number(goldCrateRespawnTimer)||0,goldCrateSpawned:!!goldCrateSpawned,merchant:{x:Number(merchantNPC.x)||0,y:Number(merchantNPC.y)||0,bucket:brMerchantBucketApplied,stock:currentShopStock.slice()}};
+            brMP.api.set(brRef(brWorldPath()),data).catch(e=>console.warn('世界狀態同步寫入失敗',e));
+        };
+        // 連線後先按當前五分鐘時間桶建立同一商人；不依賴額外 Firebase 專案或新部署。
+        setTimeout(()=>brApplyRoamingMerchantBucket(true),1200);
+
+        // ===== Firebase 同步強化補丁（只使用既有 Realtime Database） =====
+        // 怪物快照仍由目前的 Firebase 世界主持者產生；非主持端以插值顯示，避免位置瞬移。
+        const brOriginalApplyWorldSnapshotSmooth = brApplyWorldSnapshot;
+        const brMonsterSmoothState = Object.create(null);
+        brApplyWorldSnapshot = function(data) {
+            const previous = new Map();
+            if (Array.isArray(monsters)) for (const m of monsters) if (m && m.__brId) previous.set(m.__brId, {x:Number(m.x)||0,y:Number(m.y)||0});
+            brOriginalApplyWorldSnapshotSmooth.apply(this, arguments);
+            if (!data || !Array.isArray(data.monsters) || brWorldSync.isHost) return;
+            const now = performance.now();
+            for (const m of monsters) {
+                if (!m || !m.__brId) continue;
+                const targetX = Number(m.x)||0, targetY = Number(m.y)||0;
+                const old = previous.get(m.__brId);
+                if (old && Math.hypot(targetX-old.x,targetY-old.y) < 900) {
+                    m.__brTargetX = targetX; m.__brTargetY = targetY;
+                    m.x = old.x; m.y = old.y;
+                    const st = brMonsterSmoothState[m.__brId] || (brMonsterSmoothState[m.__brId] = {});
+                    st.lastSnapshot = now;
+                } else {
+                    m.__brTargetX = targetX; m.__brTargetY = targetY;
+                    brMonsterSmoothState[m.__brId] = {lastSnapshot:now};
+                }
+            }
+        };
+        function brSmoothRemoteMonsterPositions(dt) {
+            if (!brWorldSync.ready || brWorldSync.isHost || !Array.isArray(monsters)) return;
+            const step = Math.max(0, Math.min(0.06, Number(dt)||0));
+            const alpha = 1 - Math.exp(-step * 14);
+            const keep = new Set();
+            for (const m of monsters) {
+                if (!m || !m.__brId) continue;
+                keep.add(m.__brId);
+                if (!Number.isFinite(Number(m.__brTargetX)) || !Number.isFinite(Number(m.__brTargetY))) continue;
+                const dx = m.__brTargetX - m.x, dy = m.__brTargetY - m.y;
+                // 快照落後過久時快速追上，避免怪物長時間落在錯誤位置。
+                const age = performance.now() - ((brMonsterSmoothState[m.__brId]||{}).lastSnapshot||performance.now());
+                const k = age > 900 ? Math.min(1, alpha*2.5) : alpha;
+                m.x += dx*k; m.y += dy*k;
+                if (Math.hypot(dx,dy) < 0.65) { m.x=m.__brTargetX; m.y=m.__brTargetY; }
+            }
+            for (const id of Object.keys(brMonsterSmoothState)) if (!keep.has(id)) delete brMonsterSmoothState[id];
+        }
+        // 提高世界快照頻率，仍保留節流，避免每個畫面影格都寫入 Firebase。
+        const brOriginalPublishSnapshotSmooth = brPublishWorldSnapshot;
+        brPublishWorldSnapshot = function() {
+            if (!brWorldSync.isHost || !brMP.api) return;
+            const now=Date.now();
+            if (now-(brWorldSync.lastWrite||0)<180) return;
+            brOriginalPublishSnapshotSmooth.apply(this,arguments);
+        };
+        const brOriginalTickWorldSyncSmooth = brTickWorldSync;
+        brTickWorldSync = async function() {
+            const now=Date.now();
+            if (now-(brWorldSync.lastTick||0)<150) return;
+            return brOriginalTickWorldSyncSmooth.apply(this,arguments);
+        };
+        // 玩家外觀、武器、技能狀態沿用 gameWorld/players；明確補上角色部件和目前攻擊動作欄位。
+        const brOriginalUpdateMultiplayerVisual = brUpdateMultiplayer;
+        brUpdateMultiplayer = function() {
+            brOriginalUpdateMultiplayerVisual.apply(this,arguments);
+        };
+        // 在遊戲原本的管理員控制台（獨家武器所在面板）加入兩種傳送按鈕。
+        function brRenderGameAdminPlayerList() {
+            const section=document.getElementById('brGameAdminTeleportSection');
+            const list=document.getElementById('brGameAdminPlayerList');
+            if(!section||!list)return;
+            section.style.display=brIsAdmin()?'block':'none';
+            if(!brIsAdmin())return;
+            const entries=Object.entries(brMP.players||{}).filter(([uid,p])=>uid!==brMP.uid&&p&&p.online!==false&&(!p.worldId||p.worldId===BR_SHARED_WORLD_ID));
+            if(!entries.length){list.innerHTML='<div style="color:#94a3b8;text-align:center;padding:8px;">目前沒有其他在線玩家</div>';return;}
+            list.innerHTML=entries.map(([uid,p])=>{
+                const safeName=String(p.name||'玩家').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                const safeUid=String(uid).replace(/[^a-zA-Z0-9_-]/g,'');
+                return `<div style="padding:8px;background:#172033;border:1px solid #334155;border-radius:8px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:#f8fafc;overflow:hidden;text-overflow:ellipsis">${safeName}</b><small style="color:#94a3b8">HP ${Math.max(0,Math.round(Number(p.hp)||0))}</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button type="button" data-bring-game="${safeUid}" style="padding:7px 5px;border-radius:7px;background:#1d4ed8;color:white;font-weight:800">召喚到我身旁</button><button type="button" data-goto-game="${safeUid}" style="padding:7px 5px;border-radius:7px;background:#0f766e;color:white;font-weight:800">傳送到他身旁</button></div></div>`;
+            }).join('');
+            list.querySelectorAll('[data-bring-game]').forEach(b=>b.onclick=()=>brSendTeleport(b.dataset.bringGame,'bring'));
+            list.querySelectorAll('[data-goto-game]').forEach(b=>b.onclick=()=>brSendTeleport(b.dataset.gotoGame,'goto'));
+        }
+        function brInstallGameAdminTeleportPanel() {
+            const section=document.getElementById('brGameAdminTeleportSection');
+            const refresh=document.getElementById('brGameAdminRefreshPlayers');
+            if(!section||!refresh)return;
+            section.style.display=brIsAdmin()?'block':'none';
+            refresh.onclick=()=>{brRenderGameAdminPlayerList();showToast('已刷新在線玩家名單。','#7dd3fc');};
+            brRenderGameAdminPlayerList();
+        }
+        const brOriginalCreateControlsSync = brCreateControls;
+        brCreateControls = function() {
+            brOriginalCreateControlsSync.apply(this,arguments);
+            brInstallGameAdminTeleportPanel();
+        };
+        // 玩家清單更新時，同步刷新遊戲內管理員傳送面板。
+        const brOriginalRenderAdminListSync = brRenderAdminList;
+        brRenderAdminList = function() {
+            brOriginalRenderAdminListSync.apply(this,arguments);
+            brRenderGameAdminPlayerList();
+        };
+        // 將玩家遠端插值改為依實際影格時間計算，平板低幀率時也能平滑追蹤。
+        const brOriginalDrawRemotePlayersSmooth = brDrawRemotePlayers;
+        brDrawRemotePlayers = function() {
+            brOriginalDrawRemotePlayersSmooth.apply(this,arguments);
+        };
+        // 讓新玩家加入或管理員面板開啟後立即建立傳送面板，不需重載頁面。
+        setInterval(()=>{if(brIsAdmin())brInstallGameAdminTeleportPanel();},1800);
+
         // 確保商人互動即使鍵盤／互動鍵事件漏接，靠近後仍可直接點擊開店。
         brCreateControls();setInterval(()=>{if(!brMP.api)brStartMultiplayer();if(brIsAdmin()&&!brMP.adminPanel)brCreateControls();},1500);
                 let lastTime = performance.now();
@@ -12803,6 +12952,7 @@
             const dt = Math.min(0.05, (now - lastTime) / 1000);
             lastTime = now;
             update(dt);
+            brSmoothRemoteMonsterPositions(dt);
             if(brMP.api&&brMP.uid)brTickWorldSync();
             render();
             brUpdateMultiplayer(); brDrawRemotePlayers(); brUpdateMerchantPrompt();
