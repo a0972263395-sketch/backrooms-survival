@@ -12943,12 +12943,25 @@
             brOriginalDrawRemotePlayersSmooth.apply(this,arguments);
         };
         // 讓新玩家加入或管理員面板開啟後立即建立傳送面板，不需重載頁面。
-        setInterval(()=>{if(brIsAdmin())brInstallGameAdminTeleportPanel();},1800);
+        setInterval(()=>{if(gameActive&&brIsAdmin())brInstallGameAdminTeleportPanel();},1800);
 
         // 確保商人互動即使鍵盤／互動鍵事件漏接，靠近後仍可直接點擊開店。
-        brCreateControls();setInterval(()=>{if(!brMP.api)brStartMultiplayer();if(brIsAdmin()&&!brMP.adminPanel)brCreateControls();},1500);
+        brCreateControls();setInterval(()=>{if(!gameActive)return;if(!brMP.api)brStartMultiplayer();if(brIsAdmin()&&!brMP.adminPanel)brCreateControls();},1500);
                 let lastTime = performance.now();
+        let gameActive = false;
+        let gameLoopRunning = false;
+        window.addEventListener('message', event => {
+            const data = event.data;
+            if (!data || data.type !== 'BACKROOMS_GAME_ACTIVE') return;
+            gameActive = Boolean(data.active);
+            if (gameActive && !gameLoopRunning) {
+                lastTime = performance.now();
+                gameLoopRunning = true;
+                requestAnimationFrame(gameLoop);
+            }
+        });
         function gameLoop(now) {
+            if (!gameActive || document.hidden) { gameLoopRunning = false; return; }
             const dt = Math.min(0.05, (now - lastTime) / 1000);
             lastTime = now;
             update(dt);
@@ -12968,7 +12981,8 @@
             spawnPlayerAtRandom(false);
             brStartMultiplayer();
             lastTime = performance.now();
-            requestAnimationFrame(gameLoop);
+            // 主頁切換到遊戲分頁時才啟動逐影格更新。
+            if (gameActive && !gameLoopRunning) { gameLoopRunning = true; requestAnimationFrame(gameLoop); }
         });
     })();
     </script>
@@ -12979,10 +12993,21 @@
                     const frame=document.getElementById('pixel-rpg-frame');
                     const source=document.getElementById('pixel-rpg-source');
                     let loaded=false;
-                    function boot(){ if(loaded||!frame||!source)return; loaded=true; frame.srcdoc=source.innerHTML; }
+                    let pendingActive=false;
+                    function notify(active){
+                        pendingActive=Boolean(active);
+                        if(!frame||!loaded)return;
+                        try{frame.contentWindow?.postMessage({type:'BACKROOMS_GAME_ACTIVE',active:pendingActive},'*');}catch(e){}
+                    }
+                    function boot(){
+                        if(!loaded&&frame&&source){loaded=true;frame.srcdoc=source.innerHTML;}
+                        if(frame&&!frame.dataset.activeListener){frame.dataset.activeListener='1';frame.addEventListener('load',()=>notify(pendingActive));}
+                    }
+                    window.setBackroomsGameActive=function(active){if(active)boot();notify(active);};
                     const tab=document.getElementById('tab-pixel-rpg');
-                    if(tab) tab.addEventListener('click',()=>{ if(!loaded) boot(); });
-                    if(document.getElementById('view-pixel-rpg') && !document.getElementById('view-pixel-rpg').classList.contains('hidden')) boot();
+                    if(tab) tab.addEventListener('click',()=>{boot();notify(true);});
+                    if(document.getElementById('view-pixel-rpg') && !document.getElementById('view-pixel-rpg').classList.contains('hidden')) {boot();notify(true);}
+                    document.addEventListener('visibilitychange',()=>notify(!document.hidden && document.getElementById('view-pixel-rpg')?.classList.contains('hidden')===false));
                 })();
                 </script>
                 <script>
@@ -15802,6 +15827,11 @@
                 window.state.kidVoiceEnabled = false;
             }
             updateKidVoiceButtonsUI();
+            const shadowAdminTab = document.getElementById('tab-shadow-admin');
+            if (shadowAdminTab) shadowAdminTab.classList.toggle('hidden', !window.state.isAdmin);
+            const shadowBadge = document.getElementById('shadow-pending-badge');
+            if (shadowBadge && !window.state.isAdmin) shadowBadge.classList.add('hidden');
+            if (window.shadowAdminRefreshQueue) window.shadowAdminRefreshQueue();
         }
 
         function updateKidVoiceButtonsUI() {
@@ -16010,6 +16040,7 @@
                     btn.className = 'px-3 py-1.5 rounded-lg transition-all text-[#9c9163] hover:text-[#f5eab0] font-bold flex items-center gap-1.5 relative';
                 }
             });
+            window.setBackroomsGameActive?.(tabName === 'pixel-rpg' && !document.hidden);
             const valControls = document.getElementById('valuation-controls');
             if (valControls) {
                 valControls.classList.toggle('hidden', tabName !== 'calculator');
@@ -16304,21 +16335,27 @@
             return found ? found.cssClass : '';
         }
 
-        window.renderChatMessages = function() {
+        const chatMessageHtmlCache = new Map();
+        window.renderChatMessages = function(force = false) {
             const container = document.getElementById('chat-messages-container');
             const countEl = document.getElementById('chat-msg-count');
             if (!container) return;
+            const miniWindowOpen = document.getElementById('floating-mini-window')?.classList.contains('open');
+            // 聊天分頁未顯示且迷你聊天室未開啟時，只更新記憶體資料，不重繪隱藏 DOM。
+            if (window.state?.activeTab !== 'chat' && !miniWindowOpen) return;
             const now = Date.now();
             const msgs = (window.state.chatMessages || []).filter(m => !(m && m.imageUrl && m.expiresAt && Number(m.expiresAt) <= now));
             if (countEl) countEl.textContent = msgs.length;
+            const wasNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 100;
 
             if (msgs.length === 0) {
-                container.innerHTML = `<div class="py-16 text-center text-[#7d734b]"><i class="fa-solid fa-radio text-3xl mb-3 opacity-50"></i><p class="text-sm font-bold">目前尚無流浪者留言</p><p class="text-xs mt-1">在下方輸入訊息，開始與其他後室玩家交流交易吧！</p></div>`;
+                const emptyHtml = `<div class="py-16 text-center text-[#7d734b]"><i class="fa-solid fa-radio text-3xl mb-3 opacity-50"></i><p class="text-sm font-bold">目前尚無流浪者留言</p><p class="text-xs mt-1">在下方輸入訊息，開始與其他後室玩家交流交易吧！</p></div>`;
+                if (force || container.childElementCount !== 1 || !container.firstElementChild?.classList.contains('py-16')) container.innerHTML = emptyHtml;
                 if (document.getElementById('floating-mini-window')?.classList.contains('open')) window.renderFloatingMiniWindow();
                 return;
             }
 
-            container.innerHTML = msgs.map(msg => {
+            const renderedItems = msgs.map((msg, msgIndex) => {
                 const isMine = msg.senderUid === window.currentUserUid;
                 const isMsgMainAdmin = Boolean(msg.isAdmin && msg.adminRole !== 'co');
                 const isMsgCoAdmin = Boolean(msg.isAdmin && msg.adminRole === 'co');
@@ -16333,6 +16370,7 @@
                 const safeImageUrl = (msg.imageUrl && (msg.imageUrl.startsWith('data:image/') || msg.imageUrl.startsWith('https://'))) ? msg.imageUrl : '';
                 const timeStr = formatChatTime(msg.createdAt);
                 const customFxClass = getChatEffectClass(msg.chatEffect);
+                const chatKey = String(msg.id || `${msg.senderUid || 'unknown'}-${msg.createdAt || 0}-${msgIndex}`);
 
                 let bubbleClass = isMine
                     ? 'bg-gradient-to-br from-[#3b3214] to-[#26200c] border border-[#a89444]/70 text-[#faf2c3] rounded-tr-sm'
@@ -16353,6 +16391,9 @@
 
                 const vipBadge = isMsgVip ? `<span class="px-1.5 py-0.2 rounded vip-gold-badge text-[10px] font-black">★ VIP</span>` : '';
                 const isTargetMuted = Boolean(msg.senderUid && window.state.mutedUsers[msg.senderUid]);
+                const cacheSignature = [msg.createdAt||0,msg.senderUid||'',msg.nickname||'',msg.text||'',msg.imageUrl ? (String(msg.imageUrl).startsWith('data:') ? `data:${String(msg.imageUrl).length}` : msg.imageUrl) : '',msg.avatar ? (String(msg.avatar).startsWith('data:') ? `data:${String(msg.avatar).length}` : msg.avatar) : '',msg.avatarFrame||'',msgFrameId,msg.chatEffect||'',msg.isAdmin?1:0,msg.adminRole||'',msg.isVip?1:0,msg.hasCyberFrame?1:0,isTargetMuted?1:0,window.state.isAdmin?1:0,window.state.adminRole||'',window.currentUserUid||''].join('\u001f');
+                const cachedMessage = chatMessageHtmlCache.get(chatKey);
+                if (cachedMessage && cachedMessage.signature === cacheSignature) return cachedMessage.html;
 
                 let adminActionsHtml = '';
                 if (window.state.isAdmin && msg.id) {
@@ -16371,8 +16412,8 @@
                     ? `<div class="space-y-1.5"><img src="${safeImageUrl}" alt="玩家圖片" class="max-w-[240px] max-h-[240px] rounded-xl object-cover border border-white/15">${safeText ? `<p class="text-xs sm:text-sm leading-relaxed break-words whitespace-pre-wrap ${shouldAnimateCyber ? 'cyber-msg-enter-text' : ''}">${safeText}</p>` : ''}<div class="text-[10px] font-mono-tech opacity-75">圖片將於 24 小時後自動清除</div></div>`
                     : `<p class="text-xs sm:text-sm leading-relaxed break-words whitespace-pre-wrap ${shouldAnimateCyber ? 'cyber-msg-enter-text' : ''}">${safeText}</p>`;
 
-                return `
-                    <div class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
+                const messageHtml = `
+                    <div data-chat-message-id="${escapeHtml(chatKey)}" data-chat-message-signature="${escapeHtml(cacheSignature)}" class="flex items-start gap-2.5 ${isMine ? 'flex-row-reverse' : 'flex-row'}">
                         ${avatarHtml}
                         <div class="max-w-[78%] sm:max-w-[68%] flex flex-col ${isMine ? 'items-end' : 'items-start'}">
                             <div class="flex items-center gap-1.5 mb-1 px-1 flex-wrap ${isMine ? 'flex-row-reverse' : 'flex-row'}">
@@ -16386,9 +16427,36 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+                chatMessageHtmlCache.set(chatKey, { signature: cacheSignature, html: messageHtml });
+                return messageHtml;
+            }).map((html, index) => {
+                const key=String(msgs[index].id || `${msgs[index].senderUid || 'unknown'}-${msgs[index].createdAt || 0}-${index}`);
+                return { key, signature: chatMessageHtmlCache.get(key)?.signature || '', html };
+            });
+            const activeChatKeys = new Set(renderedItems.map(item => item.key));
+            for (const key of chatMessageHtmlCache.keys()) if (!activeChatKeys.has(key)) chatMessageHtmlCache.delete(key);
 
-            container.scrollTop = container.scrollHeight;
+            const existingNodes = Array.from(container.children);
+            const existingKeys = existingNodes.map(node => node.dataset.chatMessageId || '');
+            const nextKeys = renderedItems.map(item => item.key);
+            const existingMatchesNext = existingNodes.every((node,index)=>node.dataset.chatMessageId===renderedItems[index]?.key && node.dataset.chatMessageSignature===renderedItems[index]?.signature);
+            const isPrefix = !force && existingKeys.length > 0 && existingKeys.length <= nextKeys.length && existingMatchesNext;
+            const isOneStepWindowShift = !force && existingKeys.length === nextKeys.length && existingKeys.length > 1 && existingNodes.slice(1).every((node,index)=>node.dataset.chatMessageId===renderedItems[index]?.key && node.dataset.chatMessageSignature===renderedItems[index]?.signature);
+            const isUnchanged = !force && existingKeys.length === nextKeys.length && existingMatchesNext;
+            const appendHtml = html => { const template = document.createElement('template'); template.innerHTML = html.trim(); if (template.content.firstElementChild) container.appendChild(template.content.firstElementChild); };
+
+            if (isUnchanged) {
+                // 相同訊息清單不重建 DOM，避免 Firebase 其他欄位更新造成聊天動畫與排版反覆重算。
+            } else if (isPrefix) {
+                for (let i = existingKeys.length; i < renderedItems.length; i++) appendHtml(renderedItems[i].html);
+            } else if (isOneStepWindowShift) {
+                existingNodes[0]?.remove();
+                appendHtml(renderedItems[renderedItems.length - 1].html);
+            } else {
+                container.innerHTML = renderedItems.map(item => item.html).join('');
+            }
+
+            if (wasNearBottom || isPrefix || isOneStepWindowShift || force) container.scrollTop = container.scrollHeight;
             if (document.getElementById('floating-mini-window')?.classList.contains('open')) window.renderFloatingMiniWindow();
         };
 
@@ -16547,7 +16615,7 @@
         onValue(customAvatarFramesRef, snap => {
             window.customAvatarFrames = snap.val() || {};
             window.renderAdminAvatarFrameOptions?.();
-            window.renderChatMessages?.();
+            if (window.state.activeTab === 'chat' || document.getElementById('floating-mini-window')?.classList.contains('open')) window.renderChatMessages?.(true);
             renderCustomAvatarFrameList();
             renderAvatarFrameShopItems?.();
         });
@@ -16564,7 +16632,7 @@
                 window.state.equippedAvatarFrame = '';
             }
             saveLocalPlayerItems?.();
-            window.renderChatMessages?.();
+            if (window.state.activeTab === 'chat' || document.getElementById('floating-mini-window')?.classList.contains('open')) window.renderChatMessages?.(true);
             renderAvatarFrameShopItems?.();
         });
 
@@ -18052,7 +18120,7 @@
 
         onValue(mutedUsersRef, (snapshot) => {
             window.state.mutedUsers = snapshot.val() || {};
-            window.renderChatMessages();
+            window.renderChatMessages(true);
         });
 
         let isInitialMessagesLoad = true;
@@ -18164,19 +18232,54 @@
             await set(push(shadowSubmissionsRoot),record);
         }
         let shadowAdminQueueUnsub=null;
+        let shadowKnownPendingIds=null;
         function shadowEscapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
         function shadowLoadAdminQueue(){
-            if(!window.state?.isAdmin){const el=document.getElementById('shadow-admin-list');if(el)el.textContent='管理員權限不足';return;}
-            if(shadowAdminQueueUnsub){shadowAdminQueueUnsub();shadowAdminQueueUnsub=null;}
+            if(!window.state?.isAdmin){
+                if(shadowAdminQueueUnsub){shadowAdminQueueUnsub();shadowAdminQueueUnsub=null;}
+                const badge=document.getElementById('shadow-pending-badge');if(badge)badge.classList.add('hidden');
+                const el=document.getElementById('shadow-admin-list');if(el)el.textContent='管理員權限不足';
+                return;
+            }
+            // 保持單一管理員監聽器：登入後即時接收，切換分頁不重複訂閱。
+            if(shadowAdminQueueUnsub)return;
+            const listEl=document.getElementById('shadow-admin-list');
+            if(listEl && !listEl.children.length) listEl.textContent='正在連線讀取待審核資料…';
             shadowAdminQueueUnsub=onValue(shadowSubmissionsRoot,snap=>{
-                const all=snap.val()||{};const items=Object.entries(all).map(([id,v])=>({id,...v})).filter(x=>x.status==='pending').sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
-                const list=document.getElementById('shadow-admin-list'),count=document.getElementById('shadow-admin-count'),badge=document.getElementById('shadow-pending-badge');
-                if(count)count.textContent='待審核：'+items.length;if(badge){badge.textContent=items.length;badge.classList.toggle('hidden',!items.length);}
+                const all=snap.val()||{};
+                const items=Object.entries(all).map(([id,v])=>({id,...v})).filter(x=>x.status==='pending').sort((a,b)=>(a.submittedAt||0)-(b.submittedAt||0));
+                const n=items.length;
+                const badge=document.getElementById('shadow-pending-badge');
+                const count=document.getElementById('shadow-admin-count');
+                if(badge){badge.textContent=n;badge.classList.toggle('hidden',!n);badge.title=n?`有 ${n} 筆 AI 資料等待審核`:'';}
+                if(count)count.textContent='待審核：'+n;
+                const currentPendingIds=new Set(items.map(item=>item.id));
+                if(shadowKnownPendingIds!==null){
+                    const added=items.filter(item=>!shadowKnownPendingIds.has(item.id));
+                    if(added.length){
+                        window.showToast?.(`黑影 AI 收到 ${added.length} 筆新資料，已送達管理員審核中心。`,'info');
+                        window.pushSystemNotification?.('黑影 AI｜新資料待審核',`新增 ${added.length} 筆玩家資料，請前往 AI 資料審核。`);
+                    }
+                }
+                shadowKnownPendingIds=currentPendingIds;
+                const list=document.getElementById('shadow-admin-list');
                 if(!list)return;
                 if(!items.length){list.innerHTML='<div class="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-5 text-sm text-emerald-200">目前沒有待審核資料。</div>';return;}
                 list.innerHTML=items.map(x=>`<article class="rounded-xl border border-amber-400/25 bg-black/35 p-4 space-y-3" data-shadow-review="${shadowEscapeHtml(x.id)}"><div class="flex flex-wrap justify-between gap-2 text-xs"><b class="text-amber-200">${shadowEscapeHtml(x.question||'未命名資料')}</b><span class="text-amber-100/50">${shadowEscapeHtml(x.contributorName||'玩家')} · ${new Date(x.submittedAt||Date.now()).toLocaleString()}</span></div><label class="block text-xs text-amber-100/70">問題／資料名稱<input class="shadow-review-question mt-1 w-full rounded-lg bg-[#0b0b10] border border-amber-300/20 p-2 text-sm text-white" value="${shadowEscapeHtml(x.question||'')}"></label><label class="block text-xs text-amber-100/70">管理員編輯後的正式答案<textarea class="shadow-review-answer mt-1 w-full rounded-lg bg-[#0b0b10] border border-amber-300/20 p-2 text-sm text-white" rows="4">${shadowEscapeHtml(x.answer||'')}</textarea></label><div class="flex flex-wrap gap-2"><button type="button" onclick="shadowAdminApprove('${shadowEscapeHtml(x.id)}')" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-black text-white">同意並納入系統</button><button type="button" onclick="shadowAdminReject('${shadowEscapeHtml(x.id)}')" class="rounded-lg bg-rose-900 hover:bg-rose-800 border border-rose-500/40 px-4 py-2 text-xs font-black text-white">拒絕這項資料</button></div></article>`).join('');
-            },err=>{console.error('Shadow admin queue read failed',err);const list=document.getElementById('shadow-admin-list');if(list)list.innerHTML='<div class="text-rose-300 text-sm">讀取失敗，請檢查 Firebase shadowAI/submissions 讀取權限。</div>';});
+            },err=>{
+                console.error('Shadow admin queue read failed',err);
+                shadowAdminQueueUnsub=null;
+                const list=document.getElementById('shadow-admin-list');
+                const message=shadowEscapeHtml(err?.code||err?.message||'讀取權限或網路異常');
+                if(list)list.innerHTML='<div class="rounded-xl border border-rose-500/30 bg-rose-950/20 p-4 text-rose-200 text-sm">無法讀取 AI 待審核資料。Firebase 回報：'+message+'。請確認 shadowAI/submissions 的資料庫讀取規則。</div>';
+                const badge=document.getElementById('shadow-pending-badge');
+                if(badge){badge.textContent='!';badge.classList.remove('hidden');badge.title='AI 審核通知讀取失敗：'+message;}
+            });
         }
+        window.shadowAdminRefreshQueue=function(){
+            if(window.state?.isAdmin) shadowLoadAdminQueue();
+            else if(shadowAdminQueueUnsub){shadowAdminQueueUnsub();shadowAdminQueueUnsub=null;}
+        };
         window.shadowAdminApprove=async function(id){
             if(!window.state?.isAdmin)return window.showToast('管理員權限不足','error');
             const card=document.querySelector(`[data-shadow-review="${CSS.escape(id)}"]`);if(!card)return;
@@ -18189,7 +18292,7 @@
             try{await update(ref(db,'shadowAI/submissions/'+id),{status:'rejected',reviewedAt:Date.now(),reviewedBy:window.currentUserUid||'admin'});window.showToast('已拒絕這項資料','success');}
             catch(e){console.error(e);window.showToast('拒絕失敗，請檢查 Firebase 權限','error');}
         };
-        onValue(shadowSubmissionsRoot,snap=>{const all=snap.val()||{};const n=Object.values(all).filter(v=>v?.status==='pending').length;const b=document.getElementById('shadow-pending-badge');if(b){b.textContent=n;b.classList.toggle('hidden',!n);}},()=>{});
+        if(window.state?.isAdmin) shadowLoadAdminQueue();
 
         function shadowEnsurePanel(){
             // 黑影 AI 已改為上方導覽列的正式獨立分頁，不再建立右下角浮動按鈕。
@@ -18210,7 +18313,7 @@
                 if(q.length>=5 && !shadowLooksLikeDefinitionQuestion(q)){
                     shadowPendingQuestion=null;
                     try{await shadowSubmitForReview(pending.question,q);shadowAppend('已收到。我把這項新資訊整理成審核提案，送交管理員。管理員可以先編輯內容，再決定同意納入或拒絕；審核通過前，其他玩家不會把它當成正式知識。');}
-                    catch(e){shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'全服知識庫已達 100 MB 上限，這次無法新增。':'我收到補充了，但 Firebase 寫入失敗。請檢查資料庫 shadowAI 路徑的讀寫規則與連線。');}
+                    catch(e){console.error('Shadow review submission failed',e);shadowAppend(e.message==='SHADOW_MEMORY_FULL'?'全服知識庫已達 100 MB 上限，這次無法新增。':'資料送審失敗：'+(e?.code||e?.message||'Firebase 寫入失敗')+'。請檢查 shadowAI/submissions 寫入權限與網路連線。');}
                     return;
                 }
                 shadowAppend('我還在等你補充「'+pending.term+'」的說明。你可以直接描述它的用途、取得方式或效果；若不想提供，輸入「取消」。');return;
